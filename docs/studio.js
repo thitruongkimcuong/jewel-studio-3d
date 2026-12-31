@@ -168,7 +168,9 @@ function assign(o,name,ext,warning=''){
   const spg={'9K':11.0,'10K':11.45,'14K':12.8,'18K':15.4,'24K':19.32,'Pt950':20.5};
   window.__jewelWeights={metalMm3,gemMm3,unit:units.description,
    metalGrams:Object.fromEntries(Object.entries(spg).map(([k,d])=>[k,metalMm3*d/1000])),
-   gemCarat:gemMm3*3.52/1000/0.2,gemGrams:gemMm3*3.52/1000};}
+   gemCarat:gemMm3*3.52/1000/0.2,gemGrams:gemMm3*3.52/1000};
+  const w=window.__jewelWeights,el=document.getElementById('weights');
+  if(el)el.textContent='Cân ước lượng: vàng 10K '+w.metalGrams['10K'].toFixed(2)+'g · 14K '+w.metalGrams['14K'].toFixed(2)+'g · 18K '+w.metalGrams['18K'].toFixed(2)+'g · đá '+w.gemCarat.toFixed(2)+'ct';}
  const initial=bounds(visibleFitParts()),raw=initial.isEmpty()?bounds(meshes):initial;let size=raw.getSize(new T.Vector3()),c=raw.getCenter(new T.Vector3());let max=Math.max(size.x,size.y,size.z);if(!Number.isFinite(max)||max<=0)throw Error('Mô hình không có kích thước hợp lệ.');
  o.position.sub(c);model.scale.setScalar(5/max);model.updateMatrixWorld(true);const box=bounds(visibleFitParts()),framed=box.isEmpty()?bounds(meshes):box;center=framed.getCenter(new T.Vector3());radius=Math.max(framed.getBoundingSphere(new T.Sphere()).radius,.00001);fileName=name.replace(/\.[^.]+$/,'');loadStoneOverrides();classifyTimelineStones();$('file-name').textContent=name;$('object-search').value='';list();setView('iso');if(stageActive){disableStagePair();singleFramePlan();applyFrameCamera(currentFrame());refreshStageUI();}notice.textContent=warning||'Mô hình đã mở. Phụ trợ được ẩn mặc định; chọn layer để xem lại.';$('renderstate').textContent=renderer.isCPU?'CPU · PREVIEW':'WEBGL · SẴN SÀNG';if(renderer.isCPU)notice.textContent+=' Máy này không có WebGL 2; đang dùng preview CPU (không khúc xạ thật).';
 }
