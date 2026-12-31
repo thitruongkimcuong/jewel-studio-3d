@@ -53,7 +53,8 @@ gemBrightness: opt('gem-brightness', brief.gemBrightness ?? null),
   url: opt('url', null),
   dist: opt('dist', process.env.JEWEL_STUDIO_DIST || null),
   headed: !!opt('headed', false),
-  swiftshader: !!opt('swiftshader', false), // chỉ bật khi máy không có GPU; ép SwiftShader trên máy có GPU gây timeout/1 frame (anti test 31/12/2026)
+  swiftshader: !!opt('swiftshader', false),
+  hud: !!opt('hud', false), // mặc định tắt HUD + trục XYZ trong video xuất (Thắng chốt 31/12/2026) // chỉ bật khi máy không có GPU; ép SwiftShader trên máy có GPU gây timeout/1 frame (anti test 31/12/2026)
   timeoutMin: Number(opt('timeout-min', 15)),
   frames: brief.frames || null,
 };
@@ -256,6 +257,10 @@ try {
   }
   if (cfg.light) await page.selectOption('#light', cfg.light);
   if (cfg.gemMode) await page.selectOption('#gem-mode', cfg.gemMode);
+  if (!cfg.hud) {
+    await page.uncheck('#stage-hud').catch(() => {});
+    await page.uncheck('#stage-gizmo').catch(() => {});
+  }
   const setRange = async (id, v) => {
     if (v == null) return;
     await page.evaluate(([i, val]) => {
