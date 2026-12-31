@@ -1,0 +1,91 @@
+{
+  "mode": "story",
+  "aspect": "portrait",
+  "quality": "1080",
+  "fps": "30",
+  "frames": [
+    {
+      "name": "Đá xếp hàng theo size",
+      "mode": "render",
+      "angle": "front-right",
+      "seconds": 8,
+      "transition": "fade",
+      "assemble": "accent",
+      "assembleOrder": "around",
+      "assembleHover": 2.5,
+      "assembleLayout": "rows",
+      "mask": {
+        "metal": true,
+        "prong": true,
+        "accent": true,
+        "center": false,
+        "unknown": true,
+        "aux": false
+      }
+    },
+    {
+      "name": "Thông số góc 3/4",
+      "mode": "render",
+      "angle": "iso",
+      "seconds": 2,
+      "transition": "fade",
+      "dimensions": true,
+      "mask": {
+        "metal": true,
+        "prong": true,
+        "accent": true,
+        "center": true,
+        "unknown": true,
+        "aux": false
+      }
+    },
+    {
+      "name": "Thông số mặt trước",
+      "mode": "render",
+      "angle": "front",
+      "seconds": 2,
+      "transition": "fade",
+      "dimensions": true,
+      "mask": {
+        "metal": true,
+        "prong": true,
+        "accent": true,
+        "center": true,
+        "unknown": true,
+        "aux": false
+      }
+    },
+    {
+      "name": "Thông số góc ngang",
+      "mode": "render",
+      "angle": "side",
+      "seconds": 2,
+      "transition": "fade",
+      "dimensions": true,
+      "mask": {
+        "metal": true,
+        "prong": true,
+        "accent": true,
+        "center": true,
+        "unknown": true,
+        "aux": false
+      }
+    },
+    {
+      "name": "Thông số mặt trên",
+      "mode": "render",
+      "angle": "top",
+      "seconds": 2,
+      "transition": "fade",
+      "dimensions": true,
+      "mask": {
+        "metal": true,
+        "prong": true,
+        "accent": true,
+        "center": true,
+        "unknown": true,
+        "aux": false
+      }
+    }
+  ]
+}

@@ -67,7 +67,7 @@ float rectLight(vec3 d,vec3 axis,vec3 up,vec2 halfExtent,float edge){
 }
 vec3 studio(vec3 localDir){
  vec3 d=normalize(uWorld*localDir);float softness=0.025+uRoughness*.28;
- vec3 c=vec3(.085+.14*max(d.y,0.0)+uWhiteBounce*(.05+.11*max(-d.y,0.0)));
+ vec3 c=vec3(.20+.16*max(d.y,0.0)+.14*max(-d.y,0.0)+uWhiteBounce*(.05+.11*max(-d.y,0.0))); // sàn sáng: đá hướng xuống không đen
  float k=rectLight(d,vec3(.2,.72,.68),vec3(0,1,0),vec2(.43,.62),softness);
  float l=rectLight(d,vec3(-.87,.4,.28),vec3(0,1,0),vec2(.27,.76),softness);
  float r=rectLight(d,vec3(.91,.27,-.33),vec3(0,1,0),vec2(.17,.65),softness);
@@ -152,7 +152,7 @@ void main(){
  color=mix(color,tinted,uSourceTintGuard);
  // Gentle highlight shoulder before the common renderer tone mapper.
  // Preserve RGB ratios so spectral fire remains visible rather than clipping.
- color*=uGemBrightness;
+ color=max(color,vec3(.16+.10*facing));color*=uGemBrightness; // sàn độ sáng đá tấm/baguette
  float peak=max(color.r,max(color.g,color.b));
  color/=1.0+.21*max(peak-.85,0.0);
  gl_FragColor=vec4(max(color,vec3(0.0)),1.0);

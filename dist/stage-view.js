@@ -128,6 +128,25 @@ export class StageView{
      const planeAxes=['x','y','z'].filter(a=>a!==normalAxis);
      const key=m=>{const c=centerOf(m);return order==='left-right'?c.x:order==='center-out'?c.distanceTo(center):order==='outside-in'?-c.distanceTo(center):Math.atan2(c[planeAxes[1]]-center[planeAxes[1]],c[planeAxes[0]]-center[planeAxes[0]]);};
      stones.sort((a,b)=>((opts.frameRole(a)==='center')-(opts.frameRole(b)==='center'))||key(a)-key(b));
+     // Ver4: đá xếp hàng theo nhóm size, nhãn mm, rồi lắp lần lượt theo nhóm.
+     let rowPos=null;
+     if(frame.assembleLayout==='rows'){
+      const sizeOf=m=>Math.round((m.userData.stageExtent?.value||0)*10)/10;
+      const groups=new Map();for(const m of stones){const k=sizeOf(m);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);}
+      const sorted=[...groups.entries()].sort((a,b)=>b[0]-a[0]);
+      stones.length=0;for(const [,g] of sorted)stones.push(...g);
+      const camDir=this.camera.position.clone().sub(center).normalize();
+      const right=new T.Vector3().crossVectors(this.camera.up,camDir).normalize();
+      const up=new T.Vector3().crossVectors(camDir,right).normalize();
+      const R=Math.max(dims.x,dims.y,dims.z)/2,rowPos=new Map();this._gemLabels=[];
+      sorted.forEach(([size,g],gi)=>{
+       const yOff=R*1.25-gi*R*.42,spacing=Math.max(size*1.7,R*.16);
+       g.forEach((m,i)=>{const xOff=(i-(g.length-1)/2)*spacing;
+        rowPos.set(m,center.clone().addScaledVector(right,xOff).addScaledVector(up,yOff).addScaledVector(camDir,R*.35));});
+       this._gemLabels.push({text:g.length+' viên · '+size.toFixed(1)+' mm',
+        pos:center.clone().addScaledVector(right,-(g.length/2)*spacing-R*.25).addScaledVector(up,yOff).addScaledVector(camDir,R*.35)});
+      });
+     }
      const hover=frame.assembleHover||0,hoverFrac=hover>0?Math.min(.8,hover/Math.max(frame.seconds,hover+.1)):0;
      const eff=progress<hoverFrac?0:Math.max(0,Math.min(1,(progress-hoverFrac)/((1-hoverFrac)*.85))),n=stones.length,hidden=new Set();
      const overlap=4; // viên sau xuất hiện khi viên trước đi 1/4 quãng đường (Thắng chốt 31/12/2026)
@@ -148,7 +167,9 @@ export class StageView{
        if(opts.frameRole(m)==='center'){dropDir=new T.Vector3();dropDir[planeAxes[1]]=1;}
        else{dropDir=new T.Vector3();dropDir[planeAxes[0]]=c[planeAxes[0]]-center[planeAxes[0]];dropDir[planeAxes[1]]=c[planeAxes[1]]-center[planeAxes[1]];
         if(dropDir.lengthSq()<1e-8)dropDir[normalAxis]=1;else dropDir.normalize();}
-       const local=dropDir.multiplyScalar(drop).applyQuaternion(parentQuat.invert());
+       let local;
+       if(rowPos?.has(m)){local=rowPos.get(m).clone().sub(centerOf(m)).multiplyScalar(1-ease).applyQuaternion(parentQuat.invert());}
+       else local=dropDir.multiplyScalar(drop).applyQuaternion(parentQuat.invert());
        local.set(local.x/(parentScale.x||1),local.y/(parentScale.y||1),local.z/(parentScale.z||1));
        moved.push([m,m.position.clone(),m.scale.clone()]);
        m.position.add(local);m.scale.multiplyScalar(.7+.3*ease);
@@ -177,7 +198,7 @@ export class StageView{
    for(const [m] of saved)m.visible=set.has(m);
    this.lineStyle=frame.mode==='wire'?'wire':'sketch';
    this.mask={metal:frame.mask.metal,prong:frame.mask.prong,stone:frame.mask.center||frame.mask.accent||frame.mask.unknown};
-   this.renderPhase(target,meshes,phase,{...opts,shown,frameName:frame.name,frameIndex:index,sketchSlot:index%2,cadGrid:!!frame.cadGrid});
+   this.renderPhase(target,meshes,phase,{...opts,shown,frameName:frame.name,frameIndex:index,sketchSlot:index%2,cadGrid:!!frame.cadGrid,gemLabels:frame.assembleLayout==='rows'?this._gemLabels:null,dimensions:!!frame.dimensions,modelBox:frame.dimensions?(()=>{const b=new T.Box3();for(const m of shown){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));}return b;})():null});
   }finally{this.mask=oldMask;this.lineStyle=oldLine;for(const [m,v] of saved)m.visible=v;for(const [m,pos,scale] of moved){m.position.copy(pos);m.scale.copy(scale);}if(moved.length)this.scene.updateMatrixWorld(true);if(camSaved){this.camera.position.copy(camSaved.pos);this.camera.quaternion.copy(camSaved.quat);this.camera.updateMatrixWorld(true);}}
  }
  renderPhase(target,meshes,phase,opts){
@@ -197,6 +218,18 @@ export class StageView{
     ctx.drawImage(this.renderer.domElement,0,0,w,h);
    }finally{for(const [m,v] of saved)m.visible=v;for(const r of Object.keys(originalColors))this.compare.materials[r].color.copy(originalColors[r]);}
   }
+  if(opts.gemLabels?.length){ctx.save();ctx.font='700 '+Math.max(20,Math.min(w,h)/26)+'px system-ui,sans-serif';ctx.textAlign='right';
+   for(const l of opts.gemLabels){const v=l.pos.clone().project(this.camera);if(v.z>1)continue;
+    const x=(v.x*.5+.5)*w,y=(-v.y*.5+.5)*h;ctx.fillStyle='rgba(255,255,255,.92)';const tw=ctx.measureText(l.text).width;
+    ctx.fillRect(x-tw-16,y-24,tw+16,36);ctx.fillStyle='#c40000';ctx.fillText(l.text,x-8,y+4);}ctx.restore();}
+  if(opts.dimensions&&opts.modelBox&&!opts.modelBox.isEmpty()){const d=opts.modelBox.getSize(new T.Vector3());
+   const ref=shown.find(m=>m.userData.stageExtent?.value>0);let mmPerUnit=1;
+   if(ref){if(!ref.geometry.boundingBox)ref.geometry.computeBoundingBox();const rs=ref.geometry.boundingBox.getSize(new T.Vector3());
+    mmPerUnit=ref.userData.stageExtent.value/Math.max(rs.x,rs.y,rs.z);}
+   const txt='Rộng '+(Math.max(d.x,d.z)*mmPerUnit).toFixed(1)+' mm · Cao '+(d.y*mmPerUnit).toFixed(1)+' mm';
+   ctx.save();ctx.font='700 '+Math.max(20,Math.min(w,h)/26)+'px system-ui,sans-serif';ctx.textAlign='center';
+   const tw=ctx.measureText(txt).width;ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(w/2-tw/2-14,h-64,tw+28,42);
+   ctx.fillStyle='#c40000';ctx.fillText(txt,w/2,h-34);ctx.restore();}
   if(this.hud&&!opts.split){if(phase<3&&this.lineStyle==='sketch'){const size=Math.max(12,Math.round(Math.min(w,h)/44));ctx.save();ctx.fillStyle='#4e4c49';ctx.font='500 '+size+'px Georgia,serif';ctx.fillText((opts.frameName?String(opts.frameIndex+1).padStart(2,'0')+' · '+opts.frameName:'0'+phase+' · '+(phase===1?'METAL SKETCH':'JEWELRY SKETCH')).slice(0,48),size*1.3,h-size*(opts.live?4.7:1.6));ctx.restore();if(this.gizmo){const anchor=this.gizmoAnchor(shown,opts,phase);if(anchor)this.drawGizmo(ctx,anchor,w,h,Math.max(1,Math.min(w,h)/700));}}else this.drawHud(ctx,phase,w,h,shown,opts,sampled);}
  }
  drawWire(ctx,shown,w,h,opts){

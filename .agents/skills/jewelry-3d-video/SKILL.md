@@ -153,3 +153,12 @@ thoại nhắc tới, đo thời lượng thoại, viết brief segments và ch�
 `scripts/render-broll.mjs` để sinh B-roll từng câu kèm `manifest.json`.
 Quy trình và bảng gán câu thoại → hình: `references/voiceover-broll.md`.
 Brief mẫu: `examples/voiceover-brief.example.json`.
+
+
+## Ver4 — Gem reporter xếp hàng theo size
+
+Frame `assemble:'accent'`, `assembleLayout:'rows'`, `assembleHover:2.5`:
+đá tấm tự gom nhóm theo size mm đo từ mesh, xếp hàng kèm nhãn
+"số viên · size mm", lơ lửng rồi lắp lần lượt theo nhóm vào nhẫn.
+Frame `dimensions:true` hiển thị thông số rộng/cao mm khi xoay 4 góc.
+Brief mẫu: `examples/gem-reporter-rows.json`.
