@@ -21,7 +21,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (!a.startsWith('--')) continue;
     const key = a.slice(2);
-    if (['headed','demo','alpha','hud','swiftshader'].includes(key)) { args[key] = true; continue; }
+    if (['headed','demo','alpha','hud','swiftshader','mov'].includes(key)) { args[key] = true; continue; }
     args[key] = argv[++i];
   }
   return args;
@@ -55,7 +55,8 @@ gemBrightness: opt('gem-brightness', brief.gemBrightness ?? null),
   headed: !!opt('headed', false),
   swiftshader: !!opt('swiftshader', false),
   hud: !!opt('hud', false),
-  alpha: !!opt('alpha', false), // tách nền WebM VP9 alpha để ghép video nền // mặc định tắt HUD + trục XYZ trong video xuất (Thắng chốt 31/12/2026) // chỉ bật khi máy không có GPU; ép SwiftShader trên máy có GPU gây timeout/1 frame (anti test 31/12/2026)
+  alpha: !!opt('alpha', false), // tách nền WebM VP9 alpha để ghép video nền
+  mov: !!opt('mov', false), // kèm --alpha: đổi sang MOV ProRes 4444 alpha cho CapCut (WebM vào CapCut mất alpha) // mặc định tắt HUD + trục XYZ trong video xuất (Thắng chốt 31/12/2026) // chỉ bật khi máy không có GPU; ép SwiftShader trên máy có GPU gây timeout/1 frame (anti test 31/12/2026)
   timeoutMin: Number(opt('timeout-min', 15)),
   frames: brief.frames || null,
 };
@@ -300,6 +301,13 @@ try {
     warnings.push(`Định dạng thật là ${realExt}, đã lưu thành ${path.basename(outPath)}`);
   }
   await download.saveAs(outPath);
+  if (cfg.mov && cfg.alpha) {
+    const { execFileSync } = await import('node:child_process');
+    const movPath = outPath.replace(/\.[^.]+$/, '') + '.mov';
+    execFileSync('ffmpeg', ['-y', '-i', outPath, '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-alpha_bits', '16', movPath], { stdio: 'inherit' });
+    warnings.push('Đã đổi sang MOV ProRes 4444 alpha cho CapCut: ' + path.basename(movPath));
+    outPath = movPath;
+  }
   const size = (await stat(outPath)).size;
   const notice = (await page.textContent('#notice'))?.trim();
 
