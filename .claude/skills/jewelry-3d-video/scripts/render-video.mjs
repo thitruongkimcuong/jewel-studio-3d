@@ -21,7 +21,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (!a.startsWith('--')) continue;
     const key = a.slice(2);
-    if (key === 'headed' || key === 'demo') { args[key] = true; continue; }
+    if (['headed','demo','alpha','hud','swiftshader'].includes(key)) { args[key] = true; continue; }
     args[key] = argv[++i];
   }
   return args;
@@ -101,7 +101,7 @@ const PRESETS = {
   ],
   // Ghép đá từng viên: ổ trống -> đá tấm rơi vào lần lượt -> đá chủ -> ngắm, ~10s
   assemble: () => [
-    frame('Phác thảo vàng', 'sketch', mask('metal'), 'iso', 1.2, 'wipe'),
+    frame('3D vàng đặc', 'cad', mask('metal'), 'front-right', 1.2, 'wipe'),
     frame('Ổ đá trống', 'render', mask('metal', 'prong'), 'front-right', 1.2, 'cut'),
     frame('Ghép đá tấm', 'render', {...ALL, center: false}, 'front-right', 6, 'fade', false,
       {assemble: 'accent', assembleOrder: 'around'}),

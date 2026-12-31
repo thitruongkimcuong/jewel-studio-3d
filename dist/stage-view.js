@@ -5,7 +5,7 @@ import {SketchView} from './sketch-view.js';
 
 export const names=['','Phác thảo vàng','Thêm kim / đá','CAD đặc','Render'];
 const colors={metal:'#ffac73',stone:'#e9f5ff',prong:'#ffda51',aux:'#9da7af'};
-const stageColors={metal:0x0a5c2c,stone:0xc92840,prong:0xe4b92f};
+const stageColors={metal:0xc9a227,stone:0xc92840,prong:0xe4b92f};
 const roles=['metal','stone','prong'];
 export const roleOf=m=>{const r=cadRole(m);if(r==='aux'||r==='prong')return r;return m.userData.materialClass==='gem'?'stone':m.userData.materialClass==='metal'?'metal':r;};
 export const belongs=(m,phase,mask)=>{const r=roleOf(m);return r!=='aux'&&mask[r]&&(phase!==1||r==='metal');};
@@ -141,7 +141,12 @@ export class StageView{
        const drop=(1-ease)*Math.max(size*worldScale.length()/Math.sqrt(3)*3.4,.05); // xuất hiện cách ổ cỡ 2 viên tấm
        const parentQuat=new T.Quaternion(),parentScale=new T.Vector3(1,1,1);
        if(m.parent){m.parent.getWorldQuaternion(parentQuat);m.parent.getWorldScale(parentScale);}
-       const dropDir=new T.Vector3(normalAxis==='x'?1:0,normalAxis==='y'?1:0,normalAxis==='z'?1:0);
+       // Đá tấm bay từ ngoài vòng vào theo hướng xuyên tâm trên mặt mẫu;
+       // viên chủ rơi từ trên xuống theo trục đứng của mặt mẫu.
+       const c=centerOf(m);let dropDir;
+       if(opts.frameRole(m)==='center'){dropDir=new T.Vector3();dropDir[planeAxes[1]]=1;}
+       else{dropDir=new T.Vector3();dropDir[planeAxes[0]]=c[planeAxes[0]]-center[planeAxes[0]];dropDir[planeAxes[1]]=c[planeAxes[1]]-center[planeAxes[1]];
+        if(dropDir.lengthSq()<1e-8)dropDir[normalAxis]=1;else dropDir.normalize();}
        const local=dropDir.multiplyScalar(drop).applyQuaternion(parentQuat.invert());
        local.set(local.x/(parentScale.x||1),local.y/(parentScale.y||1),local.z/(parentScale.z||1));
        moved.push([m,m.position.clone(),m.scale.clone()]);

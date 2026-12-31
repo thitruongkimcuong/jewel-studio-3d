@@ -2,7 +2,7 @@ import * as T from 'three';
 
 // Shared geometry and one camera, one renderer. CAD meshes live on layer 1;
 // original render materials, geometry, scene UI and ray tracing remain on 0.
-export const CAD_COLORS={metal:0x0a5c2c,stone:0xa9dcff,prong:0x8b3fd9,aux:0x9da7af};
+export const CAD_COLORS={metal:0xc9a227,stone:0xa9dcff,prong:0x8b3fd9,aux:0x9da7af};
 export const splitColumn=(width,fraction)=>Math.max(0,Math.min(width,Math.round(width*Math.max(0,Math.min(1,fraction)))));
 export const localColumn=(width,offset,fullWidth,fraction)=>Math.max(0,Math.min(width,splitColumn(fullWidth,fraction)-offset));
 export function cadRole(mesh){
@@ -61,7 +61,7 @@ export class CompareView{
    if(!r.isCPU){r.autoClear=true;r.setScissorTest(true);}
    const pass=(x0,x1,cad)=>{
     if(x1<=x0)return;
-    camera.layers.set(cad?1:0);scene.background=cad?this.background:bg;
+    camera.layers.set(cad?1:0);scene.background=cad?(bg?this.background:null):bg;
     if(r.isCPU)r.render(scene,camera,{x0,x1});
     else {r.setScissor((x0+.1)/dpr,0,(x1-x0+.1)/dpr,(h+.1)/dpr);r.render(scene,camera);}
    };
