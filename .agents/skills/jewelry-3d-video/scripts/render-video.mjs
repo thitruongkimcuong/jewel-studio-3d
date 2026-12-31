@@ -220,6 +220,7 @@ try {
     fileName: (await page.textContent('#file-name'))?.trim(),
     stats: (await page.textContent('#stats'))?.trim(),
     materials: (await page.textContent('#material-summary'))?.trim(),
+    weights: await page.evaluate(() => window.__jewelWeights || null),
   };
   const notice0 = (await page.textContent('#notice'))?.trim();
   if (notice0 && /kiểm tra|thiếu|cảnh báo/i.test(notice0)) warnings.push(notice0);
