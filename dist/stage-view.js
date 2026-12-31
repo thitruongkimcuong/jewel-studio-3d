@@ -128,10 +128,11 @@ export class StageView{
      const planeAxes=['x','y','z'].filter(a=>a!==normalAxis);
      const key=m=>{const c=centerOf(m);return order==='left-right'?c.x:order==='center-out'?c.distanceTo(center):order==='outside-in'?-c.distanceTo(center):Math.atan2(c[planeAxes[1]]-center[planeAxes[1]],c[planeAxes[0]]-center[planeAxes[0]]);};
      stones.sort((a,b)=>((opts.frameRole(a)==='center')-(opts.frameRole(b)==='center'))||key(a)-key(b));
-     const eff=Math.max(0,Math.min(1,progress/.85)),n=stones.length,hidden=new Set();
+     const hover=frame.assembleHover||0,hoverFrac=hover>0?Math.min(.8,hover/Math.max(frame.seconds,hover+.1)):0;
+     const eff=progress<hoverFrac?0:Math.max(0,Math.min(1,(progress-hoverFrac)/((1-hoverFrac)*.85))),n=stones.length,hidden=new Set();
      const overlap=4; // viên sau xuất hiện khi viên trước đi 1/4 quãng đường (Thắng chốt 31/12/2026)
      stones.forEach((m,i)=>{
-      const t=(eff*(n+overlap-1)-i)/overlap;
+      const t=progress<hoverFrac?.001:(eff*(n+overlap-1)-i)/overlap;
       if(t<=0){hidden.add(m);return;}
       if(t<1){
        const ease=t*t*(3-2*t); // smoothstep: viên trước đi ~16% khi viên sau xuất hiện
