@@ -101,10 +101,10 @@ const PRESETS = {
   // Ghép đá từng viên: ổ trống -> đá tấm rơi vào lần lượt -> đá chủ -> ngắm, ~10s
   assemble: () => [
     frame('Phác thảo vàng', 'sketch', mask('metal'), 'iso', 1.2, 'wipe'),
-    frame('Ổ đá trống', 'render', mask('metal', 'prong'), 'iso', 1.2, 'cut'),
-    frame('Ghép đá tấm', 'render', {...ALL, center: false}, 'iso', 4, 'fade', true,
+    frame('Ổ đá trống', 'render', mask('metal', 'prong'), 'front-right', 1.2, 'cut'),
+    frame('Ghép đá tấm', 'render', {...ALL, center: false}, 'front-right', 6, 'fade', false,
       {assemble: 'accent', assembleOrder: 'around'}),
-    frame('Đặt đá chủ', 'render', {...ALL}, 'iso', 2, 'fade', true,
+    frame('Đặt đá chủ', 'render', {...ALL}, 'front-right', 2.5, 'fade', false,
       {assemble: 'center', assembleOrder: 'around', linkPrevious: true}),
     frame('Render đầy đủ', 'render', {...ALL}, 'iso', 1.6, 'fade', false),
   ],

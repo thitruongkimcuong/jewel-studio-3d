@@ -129,15 +129,16 @@ export class StageView{
      const key=m=>{const c=centerOf(m);return order==='left-right'?c.x:order==='center-out'?c.distanceTo(center):order==='outside-in'?-c.distanceTo(center):Math.atan2(c[planeAxes[1]]-center[planeAxes[1]],c[planeAxes[0]]-center[planeAxes[0]]);};
      stones.sort((a,b)=>((opts.frameRole(a)==='center')-(opts.frameRole(b)==='center'))||key(a)-key(b));
      const eff=Math.max(0,Math.min(1,progress/.85)),n=stones.length,hidden=new Set();
+     const overlap=4; // viên sau xuất hiện khi viên trước đi 1/4 quãng đường (Thắng chốt 31/12/2026)
      stones.forEach((m,i)=>{
-      const t=eff*n-i;
+      const t=(eff*(n+overlap-1)-i)/overlap;
       if(t<=0){hidden.add(m);return;}
       if(t<1){
        const ease=1-Math.pow(1-t,3);
        if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();
        const size=m.geometry.boundingBox.getSize(new T.Vector3()).length();
        const worldScale=new T.Vector3();m.getWorldScale(worldScale);
-       const drop=(1-ease)*Math.max(size*worldScale.length()/Math.sqrt(3)*2.2,.05);
+       const drop=(1-ease)*Math.max(size*worldScale.length()/Math.sqrt(3)*3.4,.05); // xuất hiện cách ổ cỡ 2 viên tấm
        const parentQuat=new T.Quaternion(),parentScale=new T.Vector3(1,1,1);
        if(m.parent){m.parent.getWorldQuaternion(parentQuat);m.parent.getWorldScale(parentScale);}
        const dropDir=new T.Vector3(normalAxis==='x'?1:0,normalAxis==='y'?1:0,normalAxis==='z'?1:0);
