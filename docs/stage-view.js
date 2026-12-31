@@ -227,7 +227,17 @@ export class StageView{
    if(ref){if(!ref.geometry.boundingBox)ref.geometry.computeBoundingBox();
     const rw=ref.geometry.boundingBox.clone().applyMatrix4(ref.matrixWorld).getSize(new T.Vector3());
     mmPerUnit=ref.userData.stageExtent.value/Math.max(rw.x,rw.y,rw.z);}
-   const txt='Rộng '+(Math.max(d.x,d.z)*mmPerUnit).toFixed(1)+' mm · Cao '+(d.y*mmPerUnit).toFixed(1)+' mm';
+   const W=Math.max(d.x,d.z)*mmPerUnit,H=d.y*mmPerUnit,D=Math.min(d.x,d.z)*mmPerUnit;
+   const txt='Rộng '+W.toFixed(1)+' mm · Cao '+H.toFixed(1)+' mm · Dày '+D.toFixed(1)+' mm';
+   // Đường kích thước đỏ kiểu bản CAD quanh sản phẩm
+   ctx.save();ctx.strokeStyle='#c40000';ctx.fillStyle='#c40000';ctx.lineWidth=2;
+   const mx=w*.16,my=h*.14,mx2=w*.84,my2=h*.86;
+   ctx.beginPath();ctx.moveTo(mx,my-26);ctx.lineTo(mx2,my-26);ctx.moveTo(mx,my-36);ctx.lineTo(mx,my-16);ctx.moveTo(mx2,my-36);ctx.lineTo(mx2,my-16);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(mx2+26,my);ctx.lineTo(mx2+26,my2);ctx.moveTo(mx2+16,my);ctx.lineTo(mx2+36,my);ctx.moveTo(mx2+16,my2);ctx.lineTo(mx2+36,my2);ctx.stroke();
+   ctx.font='700 '+Math.max(20,Math.min(w,h)/24)+'px system-ui,sans-serif';ctx.textAlign='center';
+   ctx.fillText(W.toFixed(1),(mx+mx2)/2,my-38);
+   ctx.save();ctx.translate(mx2+52,(my+my2)/2);ctx.rotate(-Math.PI/2);ctx.fillText(H.toFixed(1),0,0);ctx.restore();
+   ctx.restore();
    ctx.save();ctx.font='700 '+Math.max(20,Math.min(w,h)/26)+'px system-ui,sans-serif';ctx.textAlign='center';
    const tw=ctx.measureText(txt).width;ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(w/2-tw/2-14,h-64,tw+28,42);
    ctx.fillStyle='#c40000';ctx.fillText(txt,w/2,h-34);ctx.restore();}

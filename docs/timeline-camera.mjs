@@ -12,7 +12,7 @@ export function fitPoseDistance(box,target,dir,aspect,fov){
 }
 function ownStart(frame,box,aspect,fov){
  const target=box.getCenter(new T.Vector3()),rad=Math.max(box.getBoundingSphere(new T.Sphere()).radius,.0001);
- const preset={front:[0,0,1],'front-right':[.45,.18,1],'front-left':[-.45,.18,1],band:[1,.22,.5],side:[1,0,0],top:[0,1,.0001],iso:[.76,.6,1.55]},pose=frame.angle==='current'?frame.pose:null;
+ const preset={front:[0,0,1],'front-right':[.45,.18,1],'front-left':[-.45,.18,1],band:[1,.22,.5],side:[1,0,0],top:[0,1,.0001],iso:[.76,.6,1.55],'iso-high':[.68,1.0,1.25]},pose=frame.angle==='current'?frame.pose:null;
  const dir=new T.Vector3(...(pose?.dir||preset[frame.angle]||preset.iso)).normalize();if(pose)target.add(new T.Vector3(...pose.offset).multiplyScalar(rad));
  return {dir,target,dist:fitPoseDistance(box,target,dir,aspect,fov)*(pose?.zoom||1),rad};
 }
