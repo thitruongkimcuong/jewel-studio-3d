@@ -106,7 +106,7 @@ const PRESETS = {
       {assemble: 'accent', assembleOrder: 'around'}),
     frame('Đặt đá chủ', 'render', {...ALL}, 'iso', 2, 'fade', true,
       {assemble: 'center', assembleOrder: 'around', linkPrevious: true}),
-    frame('Render đầy đủ', 'render', {...ALL}, 'front', 1.6, 'fade', false),
+    frame('Render đầy đủ', 'render', {...ALL}, 'iso', 1.6, 'fade', false),
   ],
   // Lưới CAD kỹ thuật: cho khách thích xem cấu trúc, 6.4s
   wire: () => [
@@ -258,8 +258,13 @@ try {
   if (cfg.light) await page.selectOption('#light', cfg.light);
   if (cfg.gemMode) await page.selectOption('#gem-mode', cfg.gemMode);
   if (!cfg.hud) {
-    await page.uncheck('#stage-hud').catch(() => {});
-    await page.uncheck('#stage-gizmo').catch(() => {});
+    // Checkbox nằm trong khối hidden nên page.uncheck chờ timeout; gán trực tiếp.
+    await page.evaluate(() => {
+      for (const id of ['stage-hud', 'stage-gizmo']) {
+        const el = document.getElementById(id);
+        if (el && el.checked) { el.checked = false; el.dispatchEvent(new Event('change')); }
+      }
+    });
   }
   const setRange = async (id, v) => {
     if (v == null) return;

@@ -123,7 +123,10 @@ export class StageView{
      const center=box.isEmpty()?new T.Vector3():box.getCenter(new T.Vector3());
      const centerOf=m=>{if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();return m.geometry.boundingBox.getCenter(new T.Vector3()).applyMatrix4(m.matrixWorld);};
      const order=frame.assembleOrder||'around';
-     const key=m=>{const c=centerOf(m);return order==='left-right'?c.x:order==='center-out'?c.distanceTo(center):order==='outside-in'?-c.distanceTo(center):Math.atan2(c.z-center.z,c.x-center.x);};
+     const dims=box.getSize(new T.Vector3());
+     const normalAxis=dims.x<=dims.y&&dims.x<=dims.z?'x':dims.y<=dims.z?'y':'z';
+     const planeAxes=['x','y','z'].filter(a=>a!==normalAxis);
+     const key=m=>{const c=centerOf(m);return order==='left-right'?c.x:order==='center-out'?c.distanceTo(center):order==='outside-in'?-c.distanceTo(center):Math.atan2(c[planeAxes[1]]-center[planeAxes[1]],c[planeAxes[0]]-center[planeAxes[0]]);};
      stones.sort((a,b)=>((opts.frameRole(a)==='center')-(opts.frameRole(b)==='center'))||key(a)-key(b));
      const eff=Math.max(0,Math.min(1,progress/.85)),n=stones.length,hidden=new Set();
      stones.forEach((m,i)=>{
@@ -137,7 +140,8 @@ export class StageView{
        const drop=(1-ease)*Math.max(size*worldScale.length()/Math.sqrt(3)*2.2,.05);
        const parentQuat=new T.Quaternion(),parentScale=new T.Vector3(1,1,1);
        if(m.parent){m.parent.getWorldQuaternion(parentQuat);m.parent.getWorldScale(parentScale);}
-       const local=new T.Vector3(0,drop,0).applyQuaternion(parentQuat.invert());
+       const dropDir=new T.Vector3(normalAxis==='x'?1:0,normalAxis==='y'?1:0,normalAxis==='z'?1:0);
+       const local=dropDir.multiplyScalar(drop).applyQuaternion(parentQuat.invert());
        local.set(local.x/(parentScale.x||1),local.y/(parentScale.y||1),local.z/(parentScale.z||1));
        moved.push([m,m.position.clone(),m.scale.clone()]);
        m.position.add(local);m.scale.multiplyScalar(.7+.3*ease);
