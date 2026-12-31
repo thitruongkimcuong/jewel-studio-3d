@@ -3,7 +3,7 @@ export const MAX_FRAMES=30, STORAGE_KEY='jewel-studio-timeline-v11';
 export const LAYERS=['metal','prong','accent','center','unknown','aux'];
 export const layerLabels={metal:'Vàng / kim loại',prong:'Chấu',accent:'Đá tấm',center:'Đá chủ',unknown:'Đá chưa rõ',aux:'Phụ trợ'};
 export const modeLabels={sketch:'Phác thảo chì',wire:'Lưới CAD',cad:'CAD đặc',render:'Render thật'};
-export const cameraLabels={iso:'3/4',front:'Trước','front-right':'Trước phải',band:'Mặt đai đá',side:'Bên',top:'Trên',current:'Góc đã lưu'};
+export const cameraLabels={iso:'3/4',front:'Trước','front-right':'Trước phải','front-left':'Trước trái',band:'Mặt đai đá',side:'Bên',top:'Trên',current:'Góc đã lưu'};
 export const transitionLabels={wipe:'Quét ↔',fade:'Hòa mờ',cut:'Cắt'};
 export const id=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
 export const maskFor=(...roles)=>Object.fromEntries(LAYERS.map(r=>[r,roles.includes(r)]));
@@ -24,7 +24,7 @@ export function sanitizeFrames(frames){
  return frames.slice(0,MAX_FRAMES).map((f,i)=>{
   f=f&&typeof f==='object'?f:{};let uid=typeof f.id==='string'&&f.id&&!seen.has(f.id)?f.id:id();seen.add(uid);
   const pose=sanitizePose(f.pose);
-  return {id:uid,name:String(f.name||'Frame '+(i+1)).slice(0,60),mode:modeLabels[f.mode]?f.mode:'cad',mask:Object.fromEntries(LAYERS.map(r=>[r,typeof f.mask?.[r]==='boolean'?f.mask[r]:allProduct[r]])),angle:cameraLabels[f.angle]&&(f.angle!=='current'||pose)?f.angle:'iso',...(pose?{pose}:{}),seconds:Math.round(clamp(finite(f.seconds,1.6),.5,30)*10)/10,transition:transitionLabels[f.transition]?f.transition:'wipe',orbit:!!f.orbit,linkPrevious:f.linkPrevious===true,assembleFollow:f.assembleFollow===true,...(['accent','center','stones'].includes(f.assemble)?{assemble:f.assemble}:{}),...(['around','left-right','center-out','outside-in'].includes(f.assembleOrder)?{assembleOrder:f.assembleOrder}:{})};
+  return {id:uid,name:String(f.name||'Frame '+(i+1)).slice(0,60),mode:modeLabels[f.mode]?f.mode:'cad',mask:Object.fromEntries(LAYERS.map(r=>[r,typeof f.mask?.[r]==='boolean'?f.mask[r]:allProduct[r]])),angle:cameraLabels[f.angle]&&(f.angle!=='current'||pose)?f.angle:'iso',...(pose?{pose}:{}),seconds:Math.round(clamp(finite(f.seconds,1.6),.5,30)*10)/10,transition:transitionLabels[f.transition]?f.transition:'wipe',orbit:!!f.orbit,linkPrevious:f.linkPrevious===true,assembleFollow:f.assembleFollow===true,cadGrid:f.cadGrid===true,...(['accent','center','stones'].includes(f.assemble)?{assemble:f.assemble}:{}),...(['around','left-right','center-out','outside-in'].includes(f.assembleOrder)?{assembleOrder:f.assembleOrder}:{})};
  });
 }
 export const linkedStart=(frames,index)=>index>0&&frames[index]?.linkPrevious===true;

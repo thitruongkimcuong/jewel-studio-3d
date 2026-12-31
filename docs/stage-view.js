@@ -176,7 +176,7 @@ export class StageView{
    for(const [m] of saved)m.visible=set.has(m);
    this.lineStyle=frame.mode==='wire'?'wire':'sketch';
    this.mask={metal:frame.mask.metal,prong:frame.mask.prong,stone:frame.mask.center||frame.mask.accent||frame.mask.unknown};
-   this.renderPhase(target,meshes,phase,{...opts,shown,frameName:frame.name,frameIndex:index,sketchSlot:index%2});
+   this.renderPhase(target,meshes,phase,{...opts,shown,frameName:frame.name,frameIndex:index,sketchSlot:index%2,cadGrid:!!frame.cadGrid});
   }finally{this.mask=oldMask;this.lineStyle=oldLine;for(const [m,v] of saved)m.visible=v;for(const [m,pos,scale] of moved){m.position.copy(pos);m.scale.copy(scale);}if(moved.length)this.scene.updateMatrixWorld(true);if(camSaved){this.camera.position.copy(camSaved.pos);this.camera.quaternion.copy(camSaved.quat);this.camera.updateMatrixWorld(true);}}
  }
  renderPhase(target,meshes,phase,opts){
@@ -189,7 +189,9 @@ export class StageView{
    const saved=meshes.map(m=>[m,m.visible]),originalColors={};
    try{
     for(const [m,wasVisible] of saved)m.visible=wasVisible&&shownSet.has(m);
-    if(phase===3){for(const r of roles){originalColors[r]=this.compare.materials[r].color.clone();this.compare.materials[r].color.setHex(stageColors[r]);}this.compare.render(meshes,1,null,0,roleOf);}
+    if(phase===3){for(const r of roles){originalColors[r]=this.compare.materials[r].color.clone();this.compare.materials[r].color.setHex(stageColors[r]);}
+     if(opts.cadGrid){const bg=this.scene.background;this.scene.background=null;this.compare.render(meshes,1,null,0,roleOf);this.scene.background=bg;grid(ctx,w,h);}
+     else this.compare.render(meshes,1,null,0,roleOf);}
     else this.renderer.render(this.scene,this.camera);
     ctx.drawImage(this.renderer.domElement,0,0,w,h);
    }finally{for(const [m,v] of saved)m.visible=v;for(const r of Object.keys(originalColors))this.compare.materials[r].color.copy(originalColors[r]);}

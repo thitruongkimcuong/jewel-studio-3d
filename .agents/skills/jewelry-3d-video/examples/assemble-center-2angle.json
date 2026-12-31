@@ -5,26 +5,27 @@
   "fps": "30",
   "frames": [
     {
-      "name": "3D vàng đặc",
+      "name": "3D đặc nền kẻ ô",
       "mode": "cad",
       "angle": "front-right",
       "seconds": 1.2,
       "transition": "wipe",
       "mask": {
         "metal": true,
-        "prong": false,
-        "accent": false,
-        "center": false,
-        "unknown": false,
+        "prong": true,
+        "accent": true,
+        "center": true,
+        "unknown": true,
         "aux": false
-      }
+      },
+      "cadGrid": true
     },
     {
       "name": "Ổ đá trống",
       "mode": "render",
-      "angle": "front-right",
+      "angle": "front-left",
       "seconds": 1.2,
-      "transition": "cut",
+      "transition": "fade",
       "mask": {
         "metal": true,
         "prong": true,
@@ -32,7 +33,8 @@
         "center": false,
         "unknown": false,
         "aux": false
-      }
+      },
+      "linkPrevious": true
     },
     {
       "name": "Ghép đá tấm",
