@@ -165,7 +165,7 @@ function assign(o,name,ext,warning=''){
   const f=(units.factor??1)**3;let metalMm3=0,gemMm3=0;
   for(const m of meshes){if(m.userData.studio?.aux)continue;const v=vol(m)*f;
    if(gemTypes.has(m.userData.preset))gemMm3+=v;else if(metalTypes.has(m.userData.preset))metalMm3+=v;}
-  const spg={'9K':11.0,'10K':11.45,'14K':12.8,'18K':16.9,'24K':19.32,'Pt950':20.5};
+  const spg={'9K':11.0,'10K':11.45,'14K':12.8,'18K':15.4,'24K':19.32,'Pt950':20.5};
   window.__jewelWeights={metalMm3,gemMm3,unit:units.description,
    metalGrams:Object.fromEntries(Object.entries(spg).map(([k,d])=>[k,metalMm3*d/1000])),
    gemCarat:gemMm3*3.52/1000/0.2,gemGrams:gemMm3*3.52/1000};}
