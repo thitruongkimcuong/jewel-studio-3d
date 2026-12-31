@@ -73,3 +73,6 @@ bản sao `.claude/skills/jewelry-3d-video/` (Claude Code). Muse giữ hai bản
 2. Antigravity xuất được video 1080p từ file `.3dm` thật, hình không cắt khung,
    đá không cháy trắng, thứ tự ghép đúng.
 3. Muse kiểm `ffprobe` + ảnh trích mốc, đồng bộ `docs/`, deploy, kiểm live.
+4. Sau khi test đạt (Thắng chốt 31/12/2026): tách repo private thương mại chứa
+   tính năng trả tiền (Premium/Ma 3); repo public này giữ vai mồi uy tín và kéo
+   lead về TTKC. Không tách trước cổng nghiệm thu.
