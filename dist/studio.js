@@ -157,6 +157,18 @@ function assign(o,name,ext,warning=''){
  updateObjectVis();
  $('import-info').hidden=!warning;$('import-info').textContent=warning;
  model.updateMatrixWorld(true);const units=modelUnits(ext,o.userData.settings);for(const m of meshes)m.userData.stageExtent=sourceExtent(m,units);refreshStageLayers();
+ // Cân trọng lượng: thể tích mesh kín (mm3) x tỉ trọng. Vàng theo tuổi, đá 3.52.
+ {const vol=m=>{const g=m.geometry,pos=g.attributes.position,idx=g.index;let v=0;const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+   const tri=(i0,i1,i2)=>{a.fromBufferAttribute(pos,i0).applyMatrix4(m.matrixWorld);b.fromBufferAttribute(pos,i1).applyMatrix4(m.matrixWorld);c.fromBufferAttribute(pos,i2).applyMatrix4(m.matrixWorld);v+=a.dot(b.clone().cross(c))/6;};
+   if(idx)for(let i=0;i<idx.count;i+=3)tri(idx.getX(i),idx.getX(i+1),idx.getX(i+2));
+   else for(let i=0;i<pos.count;i+=3)tri(i,i+1,i+2);return Math.abs(v);};
+  const f=(units.factor??1)**3;let metalMm3=0,gemMm3=0;
+  for(const m of meshes){if(m.userData.studio?.aux)continue;const v=vol(m)*f;
+   if(gemTypes.has(m.userData.preset))gemMm3+=v;else if(metalTypes.has(m.userData.preset))metalMm3+=v;}
+  const spg={'9K':11.0,'10K':11.45,'14K':12.8,'18K':15.4,'24K':19.32,'Pt950':20.5};
+  window.__jewelWeights={metalMm3,gemMm3,unit:units.description,
+   metalGrams:Object.fromEntries(Object.entries(spg).map(([k,d])=>[k,metalMm3*d/1000])),
+   gemCarat:gemMm3*3.52/1000/0.2,gemGrams:gemMm3*3.52/1000};}
  const initial=bounds(visibleFitParts()),raw=initial.isEmpty()?bounds(meshes):initial;let size=raw.getSize(new T.Vector3()),c=raw.getCenter(new T.Vector3());let max=Math.max(size.x,size.y,size.z);if(!Number.isFinite(max)||max<=0)throw Error('Mô hình không có kích thước hợp lệ.');
  o.position.sub(c);model.scale.setScalar(5/max);model.updateMatrixWorld(true);const box=bounds(visibleFitParts()),framed=box.isEmpty()?bounds(meshes):box;center=framed.getCenter(new T.Vector3());radius=Math.max(framed.getBoundingSphere(new T.Sphere()).radius,.00001);fileName=name.replace(/\.[^.]+$/,'');loadStoneOverrides();classifyTimelineStones();$('file-name').textContent=name;$('object-search').value='';list();setView('iso');if(stageActive){disableStagePair();singleFramePlan();applyFrameCamera(currentFrame());refreshStageUI();}notice.textContent=warning||'Mô hình đã mở. Phụ trợ được ẩn mặc định; chọn layer để xem lại.';$('renderstate').textContent=renderer.isCPU?'CPU · PREVIEW':'WEBGL · SẴN SÀNG';if(renderer.isCPU)notice.textContent+=' Máy này không có WebGL 2; đang dùng preview CPU (không khúc xạ thật).';
 }
