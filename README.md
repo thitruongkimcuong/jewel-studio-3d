@@ -1,4 +1,8 @@
 # Jewel Studio 3D
+
+**Dùng trực tiếp:** https://thitruongkimcuong.com/render3d/
+
+# Jewel Studio 3D
 Private browser-local prototype. Uses Three.js r180 (MIT) and Rhino3dm 8.17.0 (Rhino/openNURBS). The included viewer is an original CAD preview interface, not a clone of any proprietary renderer.
 - Three.js physical materials, reflection environment, exposure, orbit controls, transparent PNG.
 - CPU fallback is approximate and supports up to 250k triangles; browser WebGL2 is required for material transmission/refraction. No server GPU, path tracing or full photorealistic diamond simulation.
