@@ -143,3 +143,13 @@ powershell -File <skill>\scripts\install-skill.ps1   # Windows
 Trong repo jewel-studio-3d, skill đã nằm sẵn ở `.agents/skills/` (Antigravity +
 Codex nhận ngay) và `.claude/skills/` (Claude Code). Mở repo bằng công cụ nào cũng
 gọi được `/jewelry-3d-video` hoặc mô tả việc dựng video là agent tự nạp skill.
+
+
+## Ver3 — AI tự dựng B-roll khớp câu thoại
+
+Skill này cho AI sử dụng, không phải người dùng trực tiếp. Khi có kịch bản
+thoại + file CAD, AI tự chia câu, gán hình theo công đoạn/mặt sản phẩm câu
+thoại nhắc tới, đo thời lượng thoại, viết brief segments và chạy
+`scripts/render-broll.mjs` để sinh B-roll từng câu kèm `manifest.json`.
+Quy trình và bảng gán câu thoại → hình: `references/voiceover-broll.md`.
+Brief mẫu: `examples/voiceover-brief.example.json`.
