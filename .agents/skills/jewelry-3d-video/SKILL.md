@@ -155,6 +155,8 @@ Quy trình và bảng gán câu thoại → hình: `references/voiceover-broll.m
 Brief mẫu: `examples/voiceover-brief.example.json`.
 
 
+Thắng chốt 31/12/2026: bỏ phần đo kích thước trên video, chưa thể chính xác. Chỉ giữ hàng đá + nhãn size.
+
 ## Ver4 — Gem reporter xếp hàng theo size
 
 Frame `assemble:'accent'`, `assembleLayout:'rows'`, `assembleHover:2.5`:

@@ -141,12 +141,12 @@ export class StageView{
       const R=Math.max(dims.x,dims.y,dims.z)/2;rowPos=new Map();this._gemLabels=[];
       let rowIndex=0;
       sorted.forEach(([size,g])=>{
-       const perRow=10,spacing=R*.17,lines=Math.ceil(g.length/perRow);
+       const perRow=12,spacing=R*.105,lines=Math.ceil(g.length/perRow);
        g.forEach((m,i)=>{const line=Math.floor(i/perRow),col=i%perRow,inLine=Math.min(perRow,g.length-line*perRow);
-        const xOff=(col-(inLine-1)/2)*spacing,yOff=R*1.3-(rowIndex+line)*R*.30;
+        const xOff=(col-(inLine-1)/2)*spacing,yOff=R*1.25-(rowIndex+line)*R*.20;
         rowPos.set(m,center.clone().addScaledVector(right,xOff).addScaledVector(up,yOff).addScaledVector(camDir,R*.35));});
        this._gemLabels.push({text:g.length+' viên · '+size.toFixed(1)+' mm',
-        pos:center.clone().addScaledVector(up,R*1.3-rowIndex*R*.30+R*.22).addScaledVector(camDir,R*.35)});
+        pos:center.clone().addScaledVector(up,R*1.25-rowIndex*R*.20+R*.16).addScaledVector(camDir,R*.35)});
        rowIndex+=lines;
       });
      }

@@ -24,68 +24,12 @@
       }
     },
     {
-      "name": "Thông số góc 3/4",
+      "name": "Thành phẩm",
       "mode": "render",
       "angle": "iso-high",
-      "seconds": 2,
+      "seconds": 2.5,
       "transition": "fade",
-      "dimensions": true,
-      "mask": {
-        "metal": true,
-        "prong": true,
-        "accent": true,
-        "center": true,
-        "unknown": true,
-        "aux": false
-      }
-    },
-    {
-      "name": "Thông số mặt trước",
-      "mode": "render",
-      "angle": "front",
-      "seconds": 2,
-      "transition": "fade",
-      "dimensions": true,
-      "mask": {
-        "metal": true,
-        "prong": true,
-        "accent": true,
-        "center": true,
-        "unknown": true,
-        "aux": false
-      }
-    },
-    {
-      "name": "Thông số góc ngang",
-      "mode": "render",
-      "angle": "side",
-      "seconds": 2,
-      "transition": "fade",
-      "dimensions": true,
-      "mask": {
-        "metal": true,
-        "prong": true,
-        "accent": true,
-        "center": true,
-        "unknown": true,
-        "aux": false
-      }
-    },
-    {
-      "name": "Thông số mặt trên",
-      "mode": "render",
-      "angle": "top",
-      "seconds": 2,
-      "transition": "fade",
-      "dimensions": true,
-      "mask": {
-        "metal": true,
-        "prong": true,
-        "accent": true,
-        "center": true,
-        "unknown": true,
-        "aux": false
-      }
+      "orbit": 40
     }
   ],
   "gemBrightness": 0.82,
