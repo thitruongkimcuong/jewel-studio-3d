@@ -259,7 +259,7 @@ function captureFrameCamera(){
  const fit=fitPoseDistance(box,controls.target,dir,camera.aspect,camera.fov),pose={dir:dir.toArray(),offset:controls.target.clone().sub(c).divideScalar(r).toArray(),zoom:T.MathUtils.clamp(camera.position.distanceTo(controls.target)/fit,.15,5)};
  currentFrame().angle='current';currentFrame().pose=pose;stageManual=false;stageResume=false;stageTime=startTime(timelineFrames,selectedIndex);singleFramePlan();saveTimeline();applyFrameCamera(currentFrame());refreshStageUI();notice.textContent='Đã lưu góc camera cho '+currentFrame().name+'.';
 }
-function singleFramePlan(){const f=currentFrame();stagePlan={frame:f,previous:f,index:selectedIndex,previousIndex:selectedIndex,mix:1,transition:'cut',progress:0};}
+function singleFramePlan(){const f=currentFrame();stagePlan={frame:f,previous:f,index:selectedIndex,previousIndex:selectedIndex,mix:1,transition:'cut',progress:f.assemble?1:0};}
 function refreshTimelineTrack(){
  const track=$('timeline-track');track.replaceChildren();
  timelineFrames.forEach((f,i)=>{
@@ -297,7 +297,7 @@ function refreshStageUI(){
  stageCanvas.hidden=!stageActive;$('stage-exit').hidden=!stageActive;$('stage-extras').hidden=!stageActive;$('stage-layers').hidden=!stageActive||!stage.hud;
  $('stage-play').setAttribute('aria-pressed',String(stagePlay));$('stage-play').textContent=stagePlay?'Ⅱ Tạm dừng':'▶ Phát';
  $('stage-caption').textContent=String(selectedIndex+1).padStart(2,'0')+' · '+f.name;
- $('frame-name').value=f.name;$('frame-mode').value=f.mode;$('frame-angle').value=f.angle;$('frame-seconds').value=f.seconds;$('frame-transition').value=f.transition;$('frame-orbit').checked=f.orbit;
+ $('frame-name').value=f.name;$('frame-mode').value=f.mode;$('frame-angle').value=f.angle;$('frame-seconds').value=f.seconds;$('frame-transition').value=f.transition;$('frame-orbit').checked=f.orbit;$('frame-assemble').value=f.assemble||'';$('frame-assemble-order').value=f.assembleOrder||'around';$('frame-assemble-order').disabled=!f.assemble;
  const linked=linkedStart(timelineFrames,selectedIndex),linkedCount=timelineFrames.filter((_,i)=>linkedStart(timelineFrames,i)).length;
  $('frame-link').checked=linked;$('frame-link').disabled=selectedIndex===0;
  $('timeline-link-all').checked=timelineFrames.length>1&&linkedCount===timelineFrames.length-1;$('timeline-link-all').indeterminate=linkedCount>0&&linkedCount<timelineFrames.length-1;$('timeline-link-all').disabled=timelineFrames.length<2;
@@ -329,6 +329,8 @@ $('frame-save-angle').onclick=captureFrameCamera;
 $('frame-seconds').onchange=e=>editFrame(f=>{const n=Number(e.target.value);f.seconds=Math.round(T.MathUtils.clamp(Number.isFinite(n)?n:1.6,.5,30)*10)/10;stageTime=startTime(timelineFrames,selectedIndex);});
 $('frame-transition').onchange=e=>editFrame(f=>f.transition=e.target.value);
 $('frame-orbit').onchange=e=>editFrame(f=>f.orbit=e.target.checked,true);
+$('frame-assemble').onchange=e=>editFrame(f=>{if(e.target.value){f.assemble=e.target.value;f.mask.accent=true;f.mask.unknown=true;if(e.target.value!=='accent')f.mask.center=true;}else delete f.assemble;});
+$('frame-assemble-order').onchange=e=>editFrame(f=>f.assembleOrder=e.target.value);
 $('frame-link').onchange=e=>{if(selectedIndex>0)editFrame(f=>f.linkPrevious=e.target.checked,true);};
 $('timeline-link-all').onchange=e=>{pauseStage();const linked=e.target.checked;timelineFrames.forEach((f,i)=>{f.linkPrevious=i>0&&linked;});saveTimeline();selectFrame(selectedIndex);};
 $('stage-play').onclick=()=>{if(exporting)return;if(stagePlay){pauseStage();return;}activateStage();stageManual=false;disableStagePair();if(!stageResume||stageTime>=totalSeconds(timelineFrames)-.001||!stageTime)stageTime=0;stagePreviousControls=controls.enabled;controls.enabled=false;controls.autoRotate=false;stageStart=performance.now()-stageTime*1000;stagePlayBox=timelineBox();stagePlay=true;refreshStageUI();};

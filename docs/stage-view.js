@@ -94,31 +94,67 @@ export class StageView{
   const w=target.width,h=target.height;if(w<2||h<2)return;
   this.scene.updateMatrixWorld(true);this.camera.updateMatrixWorld(true);
   const available=meshes.filter(m=>options.isAvailable(m)),opts={...options,available};
-  const draw=(canvas,frame,index,split=false)=>this.renderTimelineFrame(canvas,meshes,frame,index,{...opts,split});
+  const draw=(canvas,frame,index,split=false,progress=1)=>this.renderTimelineFrame(canvas,meshes,frame,index,{...opts,split},progress);
   const mixed=plan.frame.id!==plan.previous.id&&plan.mix<1;
   if(plan.split||(mixed&&plan.transition==='wipe')){
    const left=splitStageColumn(w,plan.split?plan.left:1-plan.mix),ctx=ctx2d(target);
-   if(left===w)draw(target,plan.previous,plan.previousIndex,true);
-   else if(!left)draw(target,plan.frame,plan.index,true);
-   else {resizeCanvas(this.scratch,w,h);draw(this.scratch,plan.previous,plan.previousIndex,true);draw(target,plan.frame,plan.index,true);ctx.clearRect(0,0,left,h);ctx.drawImage(this.scratch,0,0,left,h,0,0,left,h);}
+   if(left===w)draw(target,plan.previous,plan.previousIndex,true,1);
+   else if(!left)draw(target,plan.frame,plan.index,true,plan.progress??1);
+   else {resizeCanvas(this.scratch,w,h);draw(this.scratch,plan.previous,plan.previousIndex,true,1);draw(target,plan.frame,plan.index,true,plan.progress??1);ctx.clearRect(0,0,left,h);ctx.drawImage(this.scratch,0,0,left,h,0,0,left,h);}
    if(!plan.split&&left>0&&left<w)stampStageSplit(ctx,w,h,left);
   }else if(mixed&&plan.transition==='fade'){
-   resizeCanvas(this.scratch,w,h);draw(this.scratch,plan.previous,plan.previousIndex,true);draw(target,plan.frame,plan.index,true);
+   resizeCanvas(this.scratch,w,h);draw(this.scratch,plan.previous,plan.previousIndex,true,1);draw(target,plan.frame,plan.index,true,plan.progress??1);
    const c=ctx2d(target);c.save();c.globalAlpha=1-plan.mix;c.drawImage(this.scratch,0,0);c.restore();
-  }else draw(target,plan.frame,plan.index);
+  }else draw(target,plan.frame,plan.index,false,plan.progress??1);
  }
- renderTimelineFrame(target,meshes,frame,index,opts){
-  const shown=opts.available.filter(m=>!!frame.mask[opts.frameRole(m)]),set=new Set(shown);
+ renderTimelineFrame(target,meshes,frame,index,opts,progress=1){
+  let shown=opts.available.filter(m=>!!frame.mask[opts.frameRole(m)]);
   const saved=meshes.map(m=>[m,m.visible]),oldLine=this.lineStyle,oldMask=this.mask;
   const phase=frame.mode==='render'?4:frame.mode==='cad'?3:2;
+  const moved=[];
   try{
+   // Ghép đá từng viên: đá tấm (và đá chủ cuối cùng nếu assemble='stones')
+   // lần lượt rơi vào ổ theo tiến độ frame; 15% cuối giữ nguyên để ngắm.
+   if(frame.assemble&&progress<1){
+    const roles=frame.assemble==='stones'?['accent','unknown','center']:frame.assemble==='center'?['center']:['accent','unknown'];
+    const stones=shown.filter(m=>roles.includes(opts.frameRole(m)));
+    if(stones.length){
+     const box=new T.Box3();for(const m of shown){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();box.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));}
+     const center=box.isEmpty()?new T.Vector3():box.getCenter(new T.Vector3());
+     const centerOf=m=>{if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();return m.geometry.boundingBox.getCenter(new T.Vector3()).applyMatrix4(m.matrixWorld);};
+     const order=frame.assembleOrder||'around';
+     const key=m=>{const c=centerOf(m);return order==='left-right'?c.x:order==='center-out'?c.distanceTo(center):order==='outside-in'?-c.distanceTo(center):Math.atan2(c.z-center.z,c.x-center.x);};
+     stones.sort((a,b)=>((opts.frameRole(a)==='center')-(opts.frameRole(b)==='center'))||key(a)-key(b));
+     const eff=Math.max(0,Math.min(1,progress/.85)),n=stones.length,hidden=new Set();
+     stones.forEach((m,i)=>{
+      const t=eff*n-i;
+      if(t<=0){hidden.add(m);return;}
+      if(t<1){
+       const ease=1-Math.pow(1-t,3);
+       if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();
+       const size=m.geometry.boundingBox.getSize(new T.Vector3()).length();
+       const worldScale=new T.Vector3();m.getWorldScale(worldScale);
+       const drop=(1-ease)*Math.max(size*worldScale.length()/Math.sqrt(3)*2.2,.05);
+       const parentQuat=new T.Quaternion(),parentScale=new T.Vector3(1,1,1);
+       if(m.parent){m.parent.getWorldQuaternion(parentQuat);m.parent.getWorldScale(parentScale);}
+       const local=new T.Vector3(0,drop,0).applyQuaternion(parentQuat.invert());
+       local.set(local.x/(parentScale.x||1),local.y/(parentScale.y||1),local.z/(parentScale.z||1));
+       moved.push([m,m.position.clone(),m.scale.clone()]);
+       m.position.add(local);m.scale.multiplyScalar(.7+.3*ease);
+      }
+     });
+     shown=shown.filter(m=>!hidden.has(m));
+     if(moved.length)this.scene.updateMatrixWorld(true);
+    }
+   }
+   const set=new Set(shown);
    // Explicit frame inclusion of auxiliary meshes is temporary; global CAD
    // visibility and original data are restored after every draw.
    for(const [m] of saved)m.visible=set.has(m);
    this.lineStyle=frame.mode==='wire'?'wire':'sketch';
    this.mask={metal:frame.mask.metal,prong:frame.mask.prong,stone:frame.mask.center||frame.mask.accent||frame.mask.unknown};
    this.renderPhase(target,meshes,phase,{...opts,shown,frameName:frame.name,frameIndex:index,sketchSlot:index%2});
-  }finally{this.mask=oldMask;this.lineStyle=oldLine;for(const [m,v] of saved)m.visible=v;}
+  }finally{this.mask=oldMask;this.lineStyle=oldLine;for(const [m,v] of saved)m.visible=v;for(const [m,pos,scale] of moved){m.position.copy(pos);m.scale.copy(scale);}if(moved.length)this.scene.updateMatrixWorld(true);}
  }
  renderPhase(target,meshes,phase,opts){
   const ctx=ctx2d(target),w=target.width,h=target.height;
