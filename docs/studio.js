@@ -144,7 +144,7 @@ function assign(o,name,ext,warning=''){
   for(let p=m.parent;p&&p!==o;p=p.parent){const a=p.userData?.attributes||{};for(const gid of a.groupIds||[])ids.add(gid);if(a.layerIndex!==undefined)layerIds.add(a.layerIndex);if(a.visible===false)hidden=true;}
   const resolved=[...ids].map(id=>({id,name:(realGroups.find(g=>g.index===id)||realGroups[id])?.name||'Group '+id}));
   const layerKeys=[...layerIds].map(id=>({id:String(id),name:sourceLayerNames.get(id)||'Layer '+id}));if(!layerKeys.length)layerKeys.push({id:'none',name:'Không có layer'});
-  const auxiliary=!m.isMesh||layerKeys.some(l=>/user[ _-]*layer|backdrop|background|floor|ground|stage|platform|plane|nền|support/i.test(l.name))||/^(base[ _-]*floor|backdrop|background|floor|ground|stage|plane|nền)$/i.test(originalName);
+  const auxiliary=!m.isMesh||layerKeys.some(l=>/backdrop|background|floor|ground|stage|platform|plane|nền|support/i.test(l.name))||/^(base[ _-]*floor|backdrop|background|floor|ground|stage|plane|nền)$/i.test(originalName);
   m.userData.studio={originalName,layerId:layerId??'none',layer:layerInfo?.fullPath||layerInfo?.name||'',layerKeys,groups:resolved,aux:auxiliary};
   m.name=originalName||layerInfo?.name||'Đối tượng '+(parts.length+1);originalVisibility.set(m,ext==='3dm'?hidden:!effectiveVisible(m));parts.push(m);if(m.isMesh&&m.geometry?.attributes.position)meshes.push(m);
  });

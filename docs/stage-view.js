@@ -143,10 +143,10 @@ export class StageView{
       sorted.forEach(([size,g])=>{
        const perRow=12,spacing=R*.105,lines=Math.ceil(g.length/perRow);
        g.forEach((m,i)=>{const line=Math.floor(i/perRow),col=i%perRow,inLine=Math.min(perRow,g.length-line*perRow);
-        const xOff=(col-(inLine-1)/2)*spacing,yOff=R*1.25-(rowIndex+line)*R*.20;
+        const xOff=(col-(inLine-1)/2)*spacing,yOff=R*1.62-(rowIndex+line)*R*.20;
         rowPos.set(m,center.clone().addScaledVector(right,xOff).addScaledVector(up,yOff).addScaledVector(camDir,R*.35));});
        this._gemLabels.push({text:g.length+' viên · '+size.toFixed(1)+' mm',
-        pos:center.clone().addScaledVector(up,R*1.25-rowIndex*R*.20+R*.16).addScaledVector(camDir,R*.35)});
+        pos:center.clone().addScaledVector(up,R*1.62-rowIndex*R*.20+R*.16).addScaledVector(camDir,R*.35)});
        rowIndex+=lines;
       });
      }
