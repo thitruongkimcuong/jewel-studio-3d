@@ -54,7 +54,8 @@ gemBrightness: opt('gem-brightness', brief.gemBrightness ?? null),
   dist: opt('dist', process.env.JEWEL_STUDIO_DIST || null),
   headed: !!opt('headed', false),
   swiftshader: !!opt('swiftshader', false),
-  hud: !!opt('hud', false), // mặc định tắt HUD + trục XYZ trong video xuất (Thắng chốt 31/12/2026) // chỉ bật khi máy không có GPU; ép SwiftShader trên máy có GPU gây timeout/1 frame (anti test 31/12/2026)
+  hud: !!opt('hud', false),
+  alpha: !!opt('alpha', false), // tách nền WebM VP9 alpha để ghép video nền // mặc định tắt HUD + trục XYZ trong video xuất (Thắng chốt 31/12/2026) // chỉ bật khi máy không có GPU; ép SwiftShader trên máy có GPU gây timeout/1 frame (anti test 31/12/2026)
   timeoutMin: Number(opt('timeout-min', 15)),
   frames: brief.frames || null,
 };
@@ -257,6 +258,7 @@ try {
   }
   if (cfg.light) await page.selectOption('#light', cfg.light);
   if (cfg.gemMode) await page.selectOption('#gem-mode', cfg.gemMode);
+  if (cfg.alpha) await page.evaluate(() => { const el = document.getElementById('video-alpha'); if (el && !el.checked) { el.checked = true; el.dispatchEvent(new Event('change')); } });
   if (!cfg.hud) {
     // Checkbox nằm trong khối hidden nên page.uncheck chờ timeout; gán trực tiếp.
     await page.evaluate(() => {

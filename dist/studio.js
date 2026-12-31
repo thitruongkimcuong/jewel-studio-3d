@@ -408,7 +408,7 @@ $('export-frame').onclick=async()=>{
 };
 // Video uses local GPU/CPU rendering, a turntable around the visible geometry center,
 // and the browser encoder. It never sends model bytes to the Site host.
-const videoSettings=()=>{const [width,height]=videoSize($('video-aspect').value,$('video-quality').value),mode=$('video-mode').value,seconds=mode==='story'?totalSeconds(timelineFrames):mode==='selected'?currentFrame().seconds:Number($('video-seconds').value);return {width,height,fps:Number($('video-fps').value),seconds,format:$('video-format').value,mode};};
+const videoSettings=()=>{const [width,height]=videoSize($('video-aspect').value,$('video-quality').value),mode=$('video-mode').value,seconds=mode==='story'?totalSeconds(timelineFrames):mode==='selected'?currentFrame().seconds:Number($('video-seconds').value);return {width,height,fps:Number($('video-fps').value),seconds,format:$('video-alpha').checked?'webm':$('video-format').value,alpha:$('video-alpha').checked,mode};};
 function updateVideoSpec(){const {width,height,fps,seconds,mode}=videoSettings();$('video-seconds-group').hidden=mode!=='render360';$('video-spec').textContent=width+' × '+height+' · '+seconds.toFixed(1)+'s · '+fps+' fps'+(mode==='story'?' · '+timelineFrames.length+' frame':mode==='selected'?' · '+currentFrame().name:'');}
 for(const id of ['video-aspect','video-quality','video-seconds','video-fps','video-format','video-mode'])$(id).onchange=updateVideoSpec;
 updateVideoSpec();
@@ -422,12 +422,12 @@ $('export-video').onclick=async()=>{
  if(settings.seconds>120){notice.textContent='Timeline dài hơn 120 giây. Giảm thời lượng để xuất ổn định trên trình duyệt.';return;}
  const box=isStages?timelineBox():bounds(visibleFitParts());if(box.isEmpty()){notice.textContent='Không có đối tượng mesh đang hiện để render video.';return;}
  if(Math.max(settings.width,settings.height)>renderer.capabilities.maxTextureSize){notice.textContent='Máy không hỗ trợ độ phân giải này, chọn 720p.';return;}
- const stageOutput=document.createElement('canvas');stageOutput.width=settings.width;stageOutput.height=settings.height;const frameCtx=stageOutput.getContext('2d',{alpha:false,willReadFrequently:true});
+ const stageOutput=document.createElement('canvas');stageOutput.width=settings.width;stageOutput.height=settings.height;const frameCtx=stageOutput.getContext('2d',{alpha:true,willReadFrequently:true});
  const old={aspect:camera.aspect,near:camera.near,far:camera.far,dpr:renderer.getPixelRatio(),position:camera.position.clone(),quaternion:camera.quaternion.clone(),target:controls.target.clone(),background:scene.background,spin:controls.autoRotate,enabled:controls.enabled,rootPos:root.position.clone(),rootQuaternion:root.quaternion.clone(),helper:selectedHelper?.visible};
  exporting=true;videoCanceled=false;setVideoBusy(true);videoProgress(0,'Đang chuẩn bị kích thước khung hình…');
  try{
   if(selectedHelper)selectedHelper.visible=false;controls.autoRotate=false;controls.enabled=false;
-  if(!scene.background)scene.background=new T.Color(0xffffff);
+  if(settings.alpha){scene.background=null;renderer.setClearColor(0x000000,0);}else if(!scene.background)scene.background=new T.Color(0xffffff);
   renderer.setPixelRatio(1);renderer.setSize(settings.width,settings.height,false);
   camera.aspect=settings.width/settings.height;
   const pivot=box.getCenter(new T.Vector3()),r=Math.max(box.getBoundingSphere(new T.Sphere()).radius,.00001);

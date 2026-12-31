@@ -4,14 +4,14 @@ const WAIT_MS=12000;
 const abort=()=>new DOMException('Đã hủy render video.','AbortError');
 export function videoSize(aspect,quality){const short=quality==='720'?720:1080;const long=Math.round(short*16/9/2)*2;return aspect==='portrait'?[short,long]:aspect==='landscape'?[long,short]:[short,short];}
 const bitRate=(w,h,fps)=>Math.round(Math.max(6e6,w*h*fps*.25));
-function candidates(format,width,height,fps){
+function candidates(format,width,height,fps,alpha=false){
  const base={width,height,framerate:fps,bitrate:bitRate(width,height,fps),latencyMode:'realtime'};
  const out=[];
  // Prefer a software encoder for canvas exports: GPU drivers can accept
  // a configuration but stall on the first queue flush. Preserve MP4 priority.
  const profiles=['avc1.42002a','avc1.4d002a','avc1.64002a'];
  if(format!=='webm')for(const hardwareAcceleration of ['prefer-software','no-preference'])for(const codec of profiles)out.push({format:'mp4',muxCodec:'avc',config:{...base,codec,hardwareAcceleration,avc:{format:'avc'}}});
- if(format!=='mp4')for(const [codec,muxCodec] of [['vp8','V_VP8'],['vp09.00.41.08','V_VP9']])out.push({format:'webm',muxCodec,config:{...base,codec,hardwareAcceleration:'prefer-software'}});
+ if(format!=='mp4')for(const [codec,muxCodec] of (alpha?[['vp09.00.41.08','V_VP9']]:[['vp8','V_VP8'],['vp09.00.41.08','V_VP9']]))out.push({format:'webm',muxCodec,config:{...base,codec,hardwareAcceleration:'prefer-software',...(alpha?{alpha:'keep'}:{})}});
  return out;
 }
 // The browser may never settle a codec promise (hardware/driver failure).
@@ -32,9 +32,9 @@ async function waitQueue(encoder,check,onProgress,label,fraction){
  }
 }
 async function webCodecs(o,choice){
- const {canvas,width,height,fps,seconds,renderFrame,onProgress,isCanceled}=o;const {format,muxCodec,config}=choice;
+ const {canvas,width,height,fps,seconds,renderFrame,onProgress,isCanceled,alpha}=o;const {format,muxCodec,config}=choice;
  const mod=format==='mp4'?await import('./vendor/mp4-muxer/build/mp4-muxer.mjs'):await import('./vendor/webm-muxer/build/webm-muxer.mjs');
- const target=new mod.ArrayBufferTarget(),muxer=new mod.Muxer({target,video:{codec:muxCodec,width,height,frameRate:fps},...(format==='mp4'?{fastStart:'in-memory'}:{})});
+ const target=new mod.ArrayBufferTarget(),muxer=new mod.Muxer({target,video:{codec:muxCodec,width,height,frameRate:fps,...(alpha?{alpha:true}:{})},...(format==='mp4'?{fastStart:'in-memory'}:{})});
  let failure=null,chunks=0;
  const encoder=new VideoEncoder({output:(chunk,meta)=>{try{muxer.addVideoChunk(chunk,meta);chunks++;}catch(e){failure=e;}},error:e=>{failure=e;}});
  function check(){if(isCanceled())throw abort();if(failure)throw failure;}
@@ -42,7 +42,7 @@ async function webCodecs(o,choice){
   encoder.configure(config);const frames=Math.round(seconds*fps);
   for(let i=0;i<frames;i++){
    check();renderFrame(i/frames);const timestamp=Math.round(i*1e6/fps),duration=Math.round((i+1)*1e6/fps)-timestamp;
-   const frame=new VideoFrame(canvas,{timestamp,duration,alpha:'discard'});
+   const frame=new VideoFrame(canvas,{timestamp,duration,alpha:alpha?'keep':'discard'});
    try{encoder.encode(frame,{keyFrame:i%(fps*2)===0});}finally{frame.close();}
    if(encoder.encodeQueueSize>8)await waitQueue(encoder,check,onProgress,'Khung '+(i+1)+'/'+frames,(i+1)/frames*.96);
    if((i%2)===0||i===frames-1){onProgress((i+1)/frames*.96,'Đang render từng khung hình ('+(i+1)+'/'+frames+') · '+format.toUpperCase());await tick();}
@@ -76,7 +76,7 @@ export async function encodeTurntable(o){
  // each H.264 profile against a hung driver can waste minutes.
  const timedOut=new Set();
  if(typeof VideoEncoder!=='undefined'&&typeof VideoFrame!=='undefined'){
-  for(const choice of candidates(o.format,o.width,o.height,o.fps)){
+  for(const choice of candidates(o.format,o.width,o.height,o.fps,o.alpha)){
    check();const family=choice.format+':'+choice.config.hardwareAcceleration;
    if(timedOut.has(family))continue;
    try{
