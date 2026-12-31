@@ -4,20 +4,102 @@
   "quality": "1080",
   "fps": "30",
   "frames": [
-    {"name": "Phác thảo vàng", "mode": "sketch", "angle": "front-right", "seconds": 1.2, "transition": "wipe",
-     "mask": {"metal": true, "prong": false, "accent": false, "center": false, "unknown": false, "aux": false}},
-    {"name": "Ổ đá trống", "mode": "render", "angle": "front-right", "seconds": 1.2, "transition": "cut",
-     "mask": {"metal": true, "prong": true, "accent": false, "center": false, "unknown": false, "aux": false}},
-    {"name": "Ghép đá tấm", "mode": "render", "angle": "front-right", "seconds": 6, "transition": "fade",
-     "assemble": "accent", "assembleOrder": "around",
-     "mask": {"metal": true, "prong": true, "accent": true, "center": false, "unknown": true, "aux": false}},
-    {"name": "Đặt đá chủ trực diện", "mode": "render", "angle": "front-right", "seconds": 2.2, "transition": "fade",
-     "assemble": "center", "assembleOrder": "around", "linkPrevious": true,
-     "mask": {"metal": true, "prong": true, "accent": true, "center": true, "unknown": true, "aux": false}},
-    {"name": "Đặt đá chủ góc ngang", "mode": "render", "angle": "side", "seconds": 2.2, "transition": "fade",
-     "assemble": "center", "assembleOrder": "around",
-     "mask": {"metal": true, "prong": true, "accent": true, "center": true, "unknown": true, "aux": false}},
-    {"name": "Render đầy đủ", "mode": "render", "angle": "iso", "seconds": 1.6, "transition": "fade",
-     "mask": {"metal": true, "prong": true, "accent": true, "center": true, "unknown": true, "aux": false}}
+    {
+      "name": "3D vàng đặc",
+      "mode": "cad",
+      "angle": "front-right",
+      "seconds": 1.2,
+      "transition": "wipe",
+      "mask": {
+        "metal": true,
+        "prong": false,
+        "accent": false,
+        "center": false,
+        "unknown": false,
+        "aux": false
+      }
+    },
+    {
+      "name": "Ổ đá trống",
+      "mode": "render",
+      "angle": "front-right",
+      "seconds": 1.2,
+      "transition": "cut",
+      "mask": {
+        "metal": true,
+        "prong": true,
+        "accent": false,
+        "center": false,
+        "unknown": false,
+        "aux": false
+      }
+    },
+    {
+      "name": "Ghép đá tấm",
+      "mode": "render",
+      "angle": "front-right",
+      "seconds": 6,
+      "transition": "fade",
+      "assemble": "accent",
+      "assembleOrder": "around",
+      "mask": {
+        "metal": true,
+        "prong": true,
+        "accent": true,
+        "center": false,
+        "unknown": true,
+        "aux": false
+      }
+    },
+    {
+      "name": "Đặt đá chủ trực diện",
+      "mode": "render",
+      "angle": "front-right",
+      "seconds": 2.2,
+      "transition": "fade",
+      "assemble": "center",
+      "assembleOrder": "around",
+      "linkPrevious": true,
+      "mask": {
+        "metal": true,
+        "prong": true,
+        "accent": true,
+        "center": true,
+        "unknown": true,
+        "aux": false
+      }
+    },
+    {
+      "name": "Đặt đá chủ góc ngang",
+      "mode": "render",
+      "angle": "side",
+      "seconds": 2.2,
+      "transition": "fade",
+      "assemble": "center",
+      "assembleOrder": "around",
+      "mask": {
+        "metal": true,
+        "prong": true,
+        "accent": true,
+        "center": true,
+        "unknown": true,
+        "aux": false
+      }
+    },
+    {
+      "name": "Render đầy đủ",
+      "mode": "render",
+      "angle": "iso",
+      "seconds": 1.6,
+      "transition": "fade",
+      "mask": {
+        "metal": true,
+        "prong": true,
+        "accent": true,
+        "center": true,
+        "unknown": true,
+        "aux": false
+      }
+    }
   ]
 }
