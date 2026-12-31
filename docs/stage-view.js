@@ -139,12 +139,15 @@ export class StageView{
       const right=new T.Vector3().crossVectors(this.camera.up,camDir).normalize();
       const up=new T.Vector3().crossVectors(camDir,right).normalize();
       const R=Math.max(dims.x,dims.y,dims.z)/2;rowPos=new Map();this._gemLabels=[];
-      sorted.forEach(([size,g],gi)=>{
-       const yOff=R*1.25-gi*R*.42,spacing=R*.22;
-       g.forEach((m,i)=>{const xOff=(i-(g.length-1)/2)*spacing;
+      let rowIndex=0;
+      sorted.forEach(([size,g])=>{
+       const perRow=10,spacing=R*.17,lines=Math.ceil(g.length/perRow);
+       g.forEach((m,i)=>{const line=Math.floor(i/perRow),col=i%perRow,inLine=Math.min(perRow,g.length-line*perRow);
+        const xOff=(col-(inLine-1)/2)*spacing,yOff=R*1.3-(rowIndex+line)*R*.30;
         rowPos.set(m,center.clone().addScaledVector(right,xOff).addScaledVector(up,yOff).addScaledVector(camDir,R*.35));});
        this._gemLabels.push({text:g.length+' viên · '+size.toFixed(1)+' mm',
-        pos:center.clone().addScaledVector(right,-(g.length/2)*spacing-R*.25).addScaledVector(up,yOff).addScaledVector(camDir,R*.35)});
+        pos:center.clone().addScaledVector(up,R*1.3-rowIndex*R*.30+R*.22).addScaledVector(camDir,R*.35)});
+       rowIndex+=lines;
       });
      }
      const hover=frame.assembleHover||0,hoverFrac=hover>0?Math.min(.8,hover/Math.max(frame.seconds,hover+.1)):0;
@@ -218,10 +221,10 @@ export class StageView{
     ctx.drawImage(this.renderer.domElement,0,0,w,h);
    }finally{for(const [m,v] of saved)m.visible=v;for(const r of Object.keys(originalColors))this.compare.materials[r].color.copy(originalColors[r]);}
   }
-  if(opts.gemLabels?.length){ctx.save();ctx.font='700 '+Math.max(20,Math.min(w,h)/26)+'px system-ui,sans-serif';ctx.textAlign='right';
+  if(opts.gemLabels?.length){ctx.save();ctx.font='700 '+Math.max(20,Math.min(w,h)/26)+'px system-ui,sans-serif';ctx.textAlign='center';
    for(const l of opts.gemLabels){const v=l.pos.clone().project(this.camera);if(v.z>1)continue;
     const x=(v.x*.5+.5)*w,y=(-v.y*.5+.5)*h;ctx.fillStyle='rgba(255,255,255,.92)';const tw=ctx.measureText(l.text).width;
-    ctx.fillRect(x-tw-16,y-24,tw+16,36);ctx.fillStyle='#c40000';ctx.fillText(l.text,x-8,y+4);}ctx.restore();}
+    ctx.fillRect(x-tw/2-10,y-24,tw+20,36);ctx.fillStyle='#c40000';ctx.fillText(l.text,x,y+4);}ctx.restore();}
   if(opts.dimensions&&opts.modelBox&&!opts.modelBox.isEmpty()){const d=opts.modelBox.getSize(new T.Vector3());
    const ref=shown.find(m=>m.userData.stageExtent?.value>0);let mmPerUnit=1;
    if(ref){if(!ref.geometry.boundingBox)ref.geometry.computeBoundingBox();

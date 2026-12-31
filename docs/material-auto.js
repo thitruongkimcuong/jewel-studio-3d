@@ -47,7 +47,7 @@ export function looksFacetedGem(geometry,relaxed=false){
 export function inferMaterial(mesh,format){
  const meta=mesh.userData.studio||{},existing=Array.isArray(mesh.material)?mesh.material:[mesh.material];
  const orig=existing.find(Boolean),materialNames=existing.filter(Boolean).map(m=>m.name),names=[meta.originalName,meta.layer,...(meta.groups||[]).map(g=>g.name),...materialNames];
- if(/\buser layer\b/.test(words(meta.layer))||/\b(backdrop|background|floor|ground|stage|platform|plane|nen|support)\b/.test(words(meta.layer)))return {type:'backdrop',reason:'Layer phụ trợ, kiểm tra thủ công'};
+ if(/\b(backdrop|background|floor|ground|stage|platform|plane|nen|support)\b/.test(words(meta.layer)))return {type:'backdrop',reason:'Layer phụ trợ, kiểm tra thủ công'};
  if(mesh.userData.preset&&format==='demo')return {type:mesh.userData.preset,reason:'Mẫu minh họa'};
  for(const x of names){const type=textRole(x);if(type==='backdrop')return {type,reason:'Tên / layer'};if(type){if((format==='glb'||format==='gltf')&&metalTypes.has(type)&&orig?.metalness>.65)return {type:'original',reason:'Giữ PBR kim loại nguồn',smooth:true,role:'metal'};return {type,reason:'Tên / layer'};}}
  if(orig?.transmission>.35&&orig.ior>2.15)return {type:'diamond',reason:'Vật liệu nguồn'};
