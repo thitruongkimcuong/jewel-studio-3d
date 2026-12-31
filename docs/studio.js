@@ -163,7 +163,7 @@ function assign(o,name,ext,warning=''){
    if(idx)for(let i=0;i<idx.count;i+=3)tri(idx.getX(i),idx.getX(i+1),idx.getX(i+2));
    else for(let i=0;i<pos.count;i+=3)tri(i,i+1,i+2);return Math.abs(v);};
   const f=(units.factor??1)**3;let metalMm3=0,gemMm3=0;
-  for(const m of meshes){if(m.userData.studio?.aux)continue;const v=vol(m)*f;
+  for(const m of meshes){if(m.userData.studio?.aux||manualHidden.has(m))continue;const v=vol(m)*f;
    if(gemTypes.has(m.userData.preset))gemMm3+=v;else if(metalTypes.has(m.userData.preset))metalMm3+=v;}
   const spg={'9K':11.0,'10K':11.45,'14K':12.8,'18K':15.4,'24K':19.32,'Pt950':20.5};
   window.__jewelWeights={metalMm3,gemMm3,unit:units.description,
@@ -186,9 +186,12 @@ document.getElementById('remesh-metal')?.addEventListener('click',()=>{
   m.geometry=ng;}
  model.updateMatrixWorld(true);
  const units=modelUnits(currentExt,{}),f=(units.factor??1)**3;let metalMm3=0,gemMm3=0;
- const vol=m=>{const pos=m.geometry.attributes.position;let vv=0;const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
-  for(let i=0;i<pos.count;i+=3){a.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);b.fromBufferAttribute(pos,i+1).applyMatrix4(m.matrixWorld);c.fromBufferAttribute(pos,i+2).applyMatrix4(m.matrixWorld);vv+=a.dot(b.clone().cross(c))/6;}return Math.abs(vv);};
- for(const m of meshes){if(m.userData.studio?.aux)continue;const vv=vol(m)*f;
+ const vol=m=>{const g=m.geometry,pos=g.attributes.position,idx=g.index;let vv=0;const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+  const tri=(i0,i1,i2)=>{a.fromBufferAttribute(pos,i0).applyMatrix4(m.matrixWorld);b.fromBufferAttribute(pos,i1).applyMatrix4(m.matrixWorld);c.fromBufferAttribute(pos,i2).applyMatrix4(m.matrixWorld);vv+=a.dot(b.clone().cross(c))/6;};
+  if(idx)for(let i=0;i<idx.count;i+=3)tri(idx.getX(i),idx.getX(i+1),idx.getX(i+2));
+  else for(let i=0;i<pos.count;i+=3)tri(i,i+1,i+2);
+  return Math.abs(vv)/(model.scale.x**3);};
+ for(const m of meshes){if(m.userData.studio?.aux||manualHidden.has(m))continue;const vv=vol(m)*f;
   if(gemTypes.has(m.userData.preset))gemMm3+=vv;else if(metalTypes.has(m.userData.preset))metalMm3+=vv;}
  const el=document.getElementById('weights');
  if(el)el.textContent='Sau mesh lại: vàng 10K '+(metalMm3*11.45/1000).toFixed(2)+'g · 14K '+(metalMm3*12.8/1000).toFixed(2)+'g · 18K '+(metalMm3*15.4/1000).toFixed(2)+'g · đá '+(gemMm3*3.52/1000/0.2).toFixed(2)+'ct';
