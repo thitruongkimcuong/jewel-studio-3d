@@ -58,13 +58,13 @@ async function recorder(o){
  const all=[['video/mp4;codecs=avc1.42002A','mp4'],['video/mp4','mp4'],['video/webm;codecs=vp9','webm'],['video/webm;codecs=vp8','webm'],['video/webm','webm']];
  const selected=all.find(([mime,f])=>(format==='auto'||format===f)&&MediaRecorder.isTypeSupported(mime));
  if(!selected)throw Error(format==='mp4'?'Máy này chưa hỗ trợ xuất MP4. Chọn Auto hoặc WebM.':'Máy này chưa hỗ trợ định dạng video đã chọn.');
- const [mime,ext]=selected;renderFrame(0);const stream=canvas.captureStream(fps),chunks=[];
+ const [mime,ext]=selected;renderFrame(0);const stream=canvas.captureStream(0),chunks=[];const track=stream.getVideoTracks()[0];
  let rec;try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:bitRate(width,height,fps)});}catch(e){stream.getTracks().forEach(t=>t.stop());throw e;}
  let error;const stopped=new Promise(resolve=>{rec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};rec.onerror=e=>{error=e.error||Error('Lỗi MediaRecorder.');if(rec.state!=='inactive')rec.stop();};rec.onstop=resolve;});
  try{
   if(isCanceled())throw abort();rec.start();const start=performance.now(),ms=seconds*1000,frameMs=1000/fps;
   let frame=0;while(performance.now()-start<ms){if(isCanceled())throw abort();if(error)throw error;
-    const elapsed=performance.now()-start;renderFrame(Math.min(elapsed/ms,1-1/(seconds*fps)));frame++;onProgress(Math.min(.96,elapsed/ms*.96),'Đang ghi trực tiếp · '+ext.toUpperCase());await tick(Math.max(0,Math.min(frameMs,frameMs-(performance.now()-start-elapsed))));}
+    const elapsed=performance.now()-start;renderFrame(Math.min(elapsed/ms,1-1/(seconds*fps)));track.requestFrame?.();frame++;onProgress(Math.min(.96,elapsed/ms*.96),'Đang ghi trực tiếp · '+ext.toUpperCase());await tick(Math.max(0,Math.min(frameMs,frameMs-(performance.now()-start-elapsed))));}
   rec.stop();await boundedWait(stopped,()=>{if(isCanceled())throw abort();if(error)throw error;},'Đóng gói video ghi trực tiếp');if(error)throw error;if(isCanceled())throw abort();const blob=new Blob(chunks,{type:rec.mimeType||mime});if(!blob.size)throw Error('Video rỗng.');return {blob,format:ext,method:'MediaRecorder',frames:null};
  }finally{if(rec.state!=='inactive'){try{rec.stop();}catch{}}stream.getTracks().forEach(t=>t.stop());}
 }
