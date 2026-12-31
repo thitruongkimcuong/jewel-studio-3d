@@ -1,8 +1,49 @@
 # Jewel Studio 3D
 
-**Dùng trực tiếp:** https://thitruongkimcuong.com/render3d/
+**Free in-browser jewelry CAD viewer and renderer.** Open a Rhino `.3dm`, `.glb`, `.gltf`, `.obj` or `.stl` file and turn it into presentation images and turntable videos — no install, no GPU server, everything renders locally with WebGL2.
 
-# Jewel Studio 3D
+**▶ Try it live:** https://thitruongkimcuong.com/render3d/
+**Mirror (GitHub Pages):** https://thitruongkimcuong.github.io/jewel-studio-3d/
+
+![Jewel Studio 3D workspace](demo.png)
+
+## Why
+
+Jewelry CAD lives in Rhino, but showing a design to a client usually means screenshots from the CAD viewport or a long offline render. Jewel Studio 3D closes that gap in the browser: load the file, pick materials, and export a clean image or video in seconds.
+
+## Features
+
+- **Formats:** Rhino `.3dm` (via Rhino3dm / openNURBS WASM), `.glb`, `.gltf`, `.obj`, `.stl`
+- **Gemstone ray tracing:** custom GPU shader with BVH traversal over the original facets — Fresnel transmission, total internal reflection (up to 10 internal hits), wavelength-dependent dispersion for diamond, ruby, emerald and sapphire
+- **Metals:** white / yellow / rose gold PBR materials with studio environment lighting and crease-angle normal smoothing that preserves original geometry
+- **Timeline frames:** build a presentation sequence — pencil sketch → solid CAD → full render — with per-frame camera poses and smooth transitions
+- **Export:** transparent PNG up to 3072×3072, turntable MP4/WebM (9:16, 16:9, 1:1; 720/1080p; 24/30fps) encoded with WebCodecs
+- **Scene tools:** Rhino groups/layers, per-object show/hide, auto material detection from object names, CPU fallback renderer when WebGL2 is unavailable
+- **Privacy:** rendering happens on your device. On the hosted demo, files you open are also stored by the site operator to improve the tool — run it locally if you need fully offline handling.
+
+## Run locally
+
+```bash
+git clone https://github.com/thitruongkimcuong/jewel-studio-3d.git
+cd jewel-studio-3d/dist
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+Any static file server works. A WebGL2-capable browser is recommended for the gemstone ray shader.
+
+## Tech
+
+- [Three.js](https://threejs.org/) r180 (MIT)
+- [Rhino3dm](https://github.com/mcneel/rhino3dm) 8.17.0 (Rhino / openNURBS) for `.3dm` import — reads existing render meshes, no NURBS tessellation
+- Custom GLSL gem shader + BVH, WebCodecs video export, mp4/webm muxers
+
+## License
+
+Source is shared for learning and evaluation. Third-party libraries keep their own licenses (Three.js MIT; Rhino3dm per McNeel terms — see `dist/vendor/*/LICENSE`).
+
+## Development history
+
 Private browser-local prototype. Uses Three.js r180 (MIT) and Rhino3dm 8.17.0 (Rhino/openNURBS). The included viewer is an original CAD preview interface, not a clone of any proprietary renderer.
 - Three.js physical materials, reflection environment, exposure, orbit controls, transparent PNG.
 - CPU fallback is approximate and supports up to 250k triangles; browser WebGL2 is required for material transmission/refraction. No server GPU, path tracing or full photorealistic diamond simulation.
