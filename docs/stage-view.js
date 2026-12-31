@@ -134,7 +134,7 @@ export class StageView{
       const t=(eff*(n+overlap-1)-i)/overlap;
       if(t<=0){hidden.add(m);return;}
       if(t<1){
-       const ease=1-Math.pow(1-t,3);
+       const ease=t*t*(3-2*t); // smoothstep: viên trước đi ~16% khi viên sau xuất hiện
        if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();
        const size=m.geometry.boundingBox.getSize(new T.Vector3()).length();
        const worldScale=new T.Vector3();m.getWorldScale(worldScale);
@@ -165,7 +165,7 @@ export class StageView{
       const phi=Math.atan2(camDir[planeAxes[1]],camDir[planeAxes[0]]);
       const axis=new T.Vector3(normalAxis==='x'?1:0,normalAxis==='y'?1:0,normalAxis==='z'?1:0);
       camSaved={pos:this.camera.position.clone(),quat:this.camera.quaternion.clone()};
-      this.camera.position.copy(center).add(camDir.applyAxisAngle(axis,theta-phi));
+      this.camera.position.copy(center).add(camDir.applyAxisAngle(axis,(normalAxis==='y'?-1:1)*(theta-phi)));
       this.camera.lookAt(center);this.camera.updateMatrixWorld(true);
      }
     }

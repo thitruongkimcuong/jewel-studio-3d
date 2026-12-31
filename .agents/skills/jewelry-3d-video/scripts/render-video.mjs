@@ -178,9 +178,8 @@ if (!pageUrl) {
   if (dist) {
     ({server, url: pageUrl} = await serveDist(dist));
   } else {
-    pageUrl = LIVE_URL;
-    warnings.push('Không tìm thấy dist/ local nên dùng bản live ' + LIVE_URL +
-      ' — LƯU Ý: bản live lưu lại file 3D được mở trên máy chủ.');
+    // P0 (Codex audit 31/12/2026): không tự gửi CAD lên bản live lưu file.
+    throw new Error('Không tìm thấy dist/ local. Skill chỉ chạy local để CAD không rời máy; muốn dùng bản live (lưu lại file 3D trên máy chủ) thì chỉ định rõ --url ' + LIVE_URL);
   }
 }
 
