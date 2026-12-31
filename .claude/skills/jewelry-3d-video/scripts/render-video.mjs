@@ -105,7 +105,7 @@ const PRESETS = {
       {assemble: 'accent', assembleOrder: 'around'}),
     frame('Đặt đá chủ', 'render', {...ALL}, 'iso', 2, 'fade', true,
       {assemble: 'center', assembleOrder: 'around', linkPrevious: true}),
-    frame('Render đầy đủ', 'render', {...ALL}, 'front', 1.6, 'fade', true, {linkPrevious: true}),
+    frame('Render đầy đủ', 'render', {...ALL}, 'front', 1.6, 'fade', false),
   ],
   // Lưới CAD kỹ thuật: cho khách thích xem cấu trúc, 6.4s
   wire: () => [
