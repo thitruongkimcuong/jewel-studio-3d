@@ -65,7 +65,7 @@ async function recorder(o){
   if(isCanceled())throw abort();rec.start();const start=performance.now(),ms=seconds*1000,frameMs=1000/fps;
   let frame=0;while(performance.now()-start<ms){if(isCanceled())throw abort();if(error)throw error;
     const elapsed=performance.now()-start;renderFrame(Math.min(elapsed/ms,1-1/(seconds*fps)));track.requestFrame?.();frame++;onProgress(Math.min(.96,elapsed/ms*.96),'Đang ghi trực tiếp · '+ext.toUpperCase());await tick(Math.max(0,Math.min(frameMs,frameMs-(performance.now()-start-elapsed))));}
-  rec.stop();await boundedWait(stopped,()=>{if(isCanceled())throw abort();if(error)throw error;},'Đóng gói video ghi trực tiếp');if(error)throw error;if(isCanceled())throw abort();const blob=new Blob(chunks,{type:rec.mimeType||mime});if(!blob.size)throw Error('Video rỗng.');return {blob,format:ext,method:'MediaRecorder',frames:null};
+  renderFrame(1-1/(seconds*fps));track.requestFrame?.();await tick(400);rec.stop();await boundedWait(stopped,()=>{if(isCanceled())throw abort();if(error)throw error;},'Đóng gói video ghi trực tiếp');if(error)throw error;if(isCanceled())throw abort();const blob=new Blob(chunks,{type:rec.mimeType||mime});if(!blob.size)throw Error('Video rỗng.');return {blob,format:ext,method:'MediaRecorder',frames:null};
  }finally{if(rec.state!=='inactive'){try{rec.stop();}catch{}}stream.getTracks().forEach(t=>t.stop());}
 }
 export async function encodeTurntable(o){

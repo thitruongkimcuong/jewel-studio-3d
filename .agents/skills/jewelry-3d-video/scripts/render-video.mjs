@@ -304,7 +304,7 @@ try {
   if (cfg.mov && cfg.alpha) {
     const { execFileSync } = await import('node:child_process');
     const movPath = outPath.replace(/\.[^.]+$/, '') + '.mov';
-    execFileSync('ffmpeg', ['-y', '-i', outPath, '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-alpha_bits', '16', movPath], { stdio: 'inherit' });
+    execFileSync('ffmpeg', ['-y', '-c:v', 'libvpx-vp9', '-i', outPath, '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-alpha_bits', '16', movPath], { stdio: 'inherit' });
     warnings.push('Đã đổi sang MOV ProRes 4444 alpha cho CapCut: ' + path.basename(movPath));
     outPath = movPath;
   }
