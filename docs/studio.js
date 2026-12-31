@@ -33,7 +33,7 @@ scene.add(new T.AmbientLight(0xffffff,.16));
 const root=new T.Group();scene.add(root);
 const compare=new CompareView(renderer,scene,camera);let comparing=false,splitFraction=.5,dragging=null;
 const stage=new StageView(renderer,scene,camera,compare),stageCanvas=$('stage-canvas');let timelineFrames=readTimeline(),selectedIndex=0,stageActive=false,stageTime=0,stagePlay=false,stageStart=0,stagePlan=null,stagePair=0,stageLeft=.5,stageDrag=null,stagePreviousControls=true,stagePlayBox=null,clipDrag=null,stageResume=false,stageManual=false,stageSavedDamping=true;
-let model=null, meshes=[], parts=[], rows=[], deleted=new Set(), deleteHistory=[], manualHidden=new Set(), layerVisible=new Map(), sourceRows=[], sourceLayerNames=new Map(), rhinoCounts={}, selection=new Set(), selectedHelper=null, radius=3, center=new T.Vector3(), fileName='solitaire-demo', busy=false, exporting=false, bg='#f7f7f5';
+let currentExt='3dm', model=null, meshes=[], parts=[], rows=[], deleted=new Set(), deleteHistory=[], manualHidden=new Set(), layerVisible=new Map(), sourceRows=[], sourceLayerNames=new Map(), rhinoCounts={}, selection=new Set(), selectedHelper=null, radius=3, center=new T.Vector3(), fileName='solitaire-demo', busy=false, exporting=false, bg='#f7f7f5';
 const ray=new T.Raycaster(), p=new T.Vector2();let pointer=null;const sourceGeometries=new Map(),sourceMaterials=new Map(),smoothVariants=new Map();
 const matPresets={
  white:{color:'#eef1f2',metalness:1,roughness:.105},gold:{color:'#e2b754',metalness:1,roughness:.12},rose:{color:'#e3ae98',metalness:1,roughness:.12},
@@ -172,8 +172,28 @@ function assign(o,name,ext,warning=''){
   const w=window.__jewelWeights,el=document.getElementById('weights');
   if(el)el.textContent='Cân ước lượng: vàng 10K '+w.metalGrams['10K'].toFixed(2)+'g · 14K '+w.metalGrams['14K'].toFixed(2)+'g · 18K '+w.metalGrams['18K'].toFixed(2)+'g · đá '+w.gemCarat.toFixed(2)+'ct';}
  const initial=bounds(visibleFitParts()),raw=initial.isEmpty()?bounds(meshes):initial;let size=raw.getSize(new T.Vector3()),c=raw.getCenter(new T.Vector3());let max=Math.max(size.x,size.y,size.z);if(!Number.isFinite(max)||max<=0)throw Error('Mô hình không có kích thước hợp lệ.');
- o.position.sub(c);model.scale.setScalar(5/max);model.updateMatrixWorld(true);const box=bounds(visibleFitParts()),framed=box.isEmpty()?bounds(meshes):box;center=framed.getCenter(new T.Vector3());radius=Math.max(framed.getBoundingSphere(new T.Sphere()).radius,.00001);fileName=name.replace(/\.[^.]+$/,'');loadStoneOverrides();classifyTimelineStones();$('file-name').textContent=name;$('object-search').value='';list();setView('iso');if(stageActive){disableStagePair();singleFramePlan();applyFrameCamera(currentFrame());refreshStageUI();}notice.textContent=warning||'Mô hình đã mở. Phụ trợ được ẩn mặc định; chọn layer để xem lại.';$('renderstate').textContent=renderer.isCPU?'CPU · PREVIEW':'WEBGL · SẴN SÀNG';if(renderer.isCPU)notice.textContent+=' Máy này không có WebGL 2; đang dùng preview CPU (không khúc xạ thật).';
+ o.position.sub(c);model.scale.setScalar(5/max);model.updateMatrixWorld(true);const box=bounds(visibleFitParts()),framed=box.isEmpty()?bounds(meshes):box;center=framed.getCenter(new T.Vector3());radius=Math.max(framed.getBoundingSphere(new T.Sphere()).radius,.00001);currentExt=ext;fileName=name.replace(/\.[^.]+$/,'');loadStoneOverrides();classifyTimelineStones();$('file-name').textContent=name;$('object-search').value='';list();setView('iso');if(stageActive){disableStagePair();singleFramePlan();applyFrameCamera(currentFrame());refreshStageUI();}notice.textContent=warning||'Mô hình đã mở. Phụ trợ được ẩn mặc định; chọn layer để xem lại.';$('renderstate').textContent=renderer.isCPU?'CPU · PREVIEW':'WEBGL · SẴN SÀNG';if(renderer.isCPU)notice.textContent+=' Máy này không có WebGL 2; đang dùng preview CPU (không khúc xạ thật).';
 }
+document.getElementById('remesh-metal')?.addEventListener('click',()=>{
+ // Chia nhỏ lưới kim loại 1 cấp + làm mượt nhẹ: thể tích tiến gần khối đặc gốc hơn.
+ for(const m of meshes){if(!metalTypes.has(m.userData.preset)||m.userData.studio?.aux)continue;
+  const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry,pos=g.attributes.position;
+  const out=[];const v=i=>new T.Vector3().fromBufferAttribute(pos,i);
+  for(let i=0;i<pos.count;i+=3){const a=v(i),b=v(i+1),c=v(i+2);
+   const ab=a.clone().add(b).multiplyScalar(.5),bc=b.clone().add(c).multiplyScalar(.5),ca=c.clone().add(a).multiplyScalar(.5);
+   for(const t of [[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]])for(const p of t)out.push(p.x,p.y,p.z);}
+  const ng=new T.BufferGeometry();ng.setAttribute('position',new T.Float32BufferAttribute(out,3));ng.computeVertexNormals();
+  m.geometry=ng;}
+ model.updateMatrixWorld(true);
+ const units=modelUnits(currentExt,{}),f=(units.factor??1)**3;let metalMm3=0,gemMm3=0;
+ const vol=m=>{const pos=m.geometry.attributes.position;let vv=0;const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+  for(let i=0;i<pos.count;i+=3){a.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);b.fromBufferAttribute(pos,i+1).applyMatrix4(m.matrixWorld);c.fromBufferAttribute(pos,i+2).applyMatrix4(m.matrixWorld);vv+=a.dot(b.clone().cross(c))/6;}return Math.abs(vv);};
+ for(const m of meshes){if(m.userData.studio?.aux)continue;const vv=vol(m)*f;
+  if(gemTypes.has(m.userData.preset))gemMm3+=vv;else if(metalTypes.has(m.userData.preset))metalMm3+=vv;}
+ const el=document.getElementById('weights');
+ if(el)el.textContent='Sau mesh lại: vàng 10K '+(metalMm3*11.45/1000).toFixed(2)+'g · 14K '+(metalMm3*12.8/1000).toFixed(2)+'g · 18K '+(metalMm3*15.4/1000).toFixed(2)+'g · đá '+(gemMm3*3.52/1000/0.2).toFixed(2)+'ct';
+ notice.textContent='Đã mesh lại phần vàng mịn hơn. Cân vẫn là ước lượng từ lưới, chưa bằng khối đặc CAD gốc.';
+});
 function loadDemo(){assign(demo(),'Solitaire · mô hình mẫu','demo','Mô hình minh họa. Dùng file thật để đánh giá độ chính xác của CAD.');}
 export async function openFile(file){if(!file||busy||exporting)return;let ext=file.name.split('.').pop().toLowerCase();if(!['3dm','obj','stl','glb','gltf'].includes(ext)){$('err').textContent='Định dạng không hỗ trợ.';return;}if(file.size>150*1024*1024){$('err').textContent='Bản thử nghiệm hỗ trợ file tối đa 150 MB.';return;}try{const fd=new FormData();fd.append('file',file,file.name);fetch('/api/render-upload',{method:'POST',body:fd}).catch(()=>{});}catch(e){}busy=true;$('loading').hidden=false;$('err').textContent='';$('upload').disabled=true;let o,warning='';try{const data=await file.arrayBuffer();
 if(ext==='stl'){const geo=new STLLoader().parse(data);const split=splitConnectedComponents(geo);const componentSize=g=>{g.computeBoundingBox();return g.boundingBox.getSize(new T.Vector3()).length();};const maxComponent=Math.max(...split.components.map(componentSize),1e-9);o=new T.Group();for(const [i,g] of split.components.entries()){const m=new T.Mesh(g,material('white'));m.name='STL Component '+(i+1);m.userData.stlComponent=true;m.userData.stlRelativeSize=componentSize(g)/maxComponent;o.add(m);}if(split.components.length>1){geo.dispose();warning='STL: đã tách '+split.components.length+' thành phần rời theo cạnh lưới. Vật liệu là ước tính; hãy kiểm tra lại.';}else warning='STL: '+(split.skipped||'một thành phần liên thông; vỏ/đá dính chung không thể tách chắc chắn.')+' Kiểm tra vật liệu hoặc xuất CAD tách mesh.';}
