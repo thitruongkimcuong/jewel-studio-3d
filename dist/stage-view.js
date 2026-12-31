@@ -111,7 +111,7 @@ export class StageView{
   let shown=opts.available.filter(m=>!!frame.mask[opts.frameRole(m)]);
   const saved=meshes.map(m=>[m,m.visible]),oldLine=this.lineStyle,oldMask=this.mask;
   const phase=frame.mode==='render'?4:frame.mode==='cad'?3:2;
-  const moved=[];
+  const moved=[];let camSaved=null;
   try{
    // Ghép đá từng viên: đá tấm (và đá chủ cuối cùng nếu assemble='stones')
    // lần lượt rơi vào ổ theo tiến độ frame; 15% cuối giữ nguyên để ngắm.
@@ -150,6 +150,19 @@ export class StageView{
      });
      shown=shown.filter(m=>!hidden.has(m));
      if(moved.length)this.scene.updateMatrixWorld(true);
+     if(frame.assembleFollow&&order==='around'){
+      // Camera quay quanh trục pháp tuyến của mẫu, bám viên đá đang ghép:
+      // mặt đai đá luôn hướng về camera, nhẫn như tự xoay theo hướng ghép.
+      const idx=Math.min(n-1,Math.max(0,Math.floor(eff*n)));
+      const c=centerOf(stones[idx]);
+      const theta=Math.atan2(c[planeAxes[1]]-center[planeAxes[1]],c[planeAxes[0]]-center[planeAxes[0]]);
+      const camDir=this.camera.position.clone().sub(center);
+      const phi=Math.atan2(camDir[planeAxes[1]],camDir[planeAxes[0]]);
+      const axis=new T.Vector3(normalAxis==='x'?1:0,normalAxis==='y'?1:0,normalAxis==='z'?1:0);
+      camSaved={pos:this.camera.position.clone(),quat:this.camera.quaternion.clone()};
+      this.camera.position.copy(center).add(camDir.applyAxisAngle(axis,theta-phi));
+      this.camera.lookAt(center);this.camera.updateMatrixWorld(true);
+     }
     }
    }
    const set=new Set(shown);
@@ -159,7 +172,7 @@ export class StageView{
    this.lineStyle=frame.mode==='wire'?'wire':'sketch';
    this.mask={metal:frame.mask.metal,prong:frame.mask.prong,stone:frame.mask.center||frame.mask.accent||frame.mask.unknown};
    this.renderPhase(target,meshes,phase,{...opts,shown,frameName:frame.name,frameIndex:index,sketchSlot:index%2});
-  }finally{this.mask=oldMask;this.lineStyle=oldLine;for(const [m,v] of saved)m.visible=v;for(const [m,pos,scale] of moved){m.position.copy(pos);m.scale.copy(scale);}if(moved.length)this.scene.updateMatrixWorld(true);}
+  }finally{this.mask=oldMask;this.lineStyle=oldLine;for(const [m,v] of saved)m.visible=v;for(const [m,pos,scale] of moved){m.position.copy(pos);m.scale.copy(scale);}if(moved.length)this.scene.updateMatrixWorld(true);if(camSaved){this.camera.position.copy(camSaved.pos);this.camera.quaternion.copy(camSaved.quat);this.camera.updateMatrixWorld(true);}}
  }
  renderPhase(target,meshes,phase,opts){
   const ctx=ctx2d(target),w=target.width,h=target.height;
