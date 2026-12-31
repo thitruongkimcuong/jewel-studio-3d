@@ -53,6 +53,7 @@ gemBrightness: opt('gem-brightness', brief.gemBrightness ?? null),
   url: opt('url', null),
   dist: opt('dist', process.env.JEWEL_STUDIO_DIST || null),
   headed: !!opt('headed', false),
+  swiftshader: !!opt('swiftshader', false), // chỉ bật khi máy không có GPU; ép SwiftShader trên máy có GPU gây timeout/1 frame (anti test 31/12/2026)
   timeoutMin: Number(opt('timeout-min', 15)),
   frames: brief.frames || null,
 };
@@ -103,8 +104,8 @@ const PRESETS = {
     frame('Ghép đá tấm', 'render', {...ALL, center: false}, 'iso', 4, 'fade', true,
       {assemble: 'accent', assembleOrder: 'around'}),
     frame('Đặt đá chủ', 'render', {...ALL}, 'iso', 2, 'fade', true,
-      {assemble: 'center', assembleOrder: 'around'}),
-    frame('Render đầy đủ', 'render', {...ALL}, 'top', 1.6, 'fade', true),
+      {assemble: 'center', assembleOrder: 'around', linkPrevious: true}),
+    frame('Render đầy đủ', 'render', {...ALL}, 'front', 1.6, 'fade', true, {linkPrevious: true}),
   ],
   // Lưới CAD kỹ thuật: cho khách thích xem cấu trúc, 6.4s
   wire: () => [
@@ -159,7 +160,7 @@ try {
   process.exit(3);
 }
 async function launch() {
-  const base = {headless: !cfg.headed, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']};
+  const base = {headless: !cfg.headed, args: cfg.swiftshader ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []};
   for (const channel of ['chrome', 'msedge', undefined]) {
     try { return await chromium.launch(channel ? {...base, channel} : base); }
     catch { /* thử kênh tiếp theo */ }
